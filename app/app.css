@@ -1,0 +1,13 @@
+/* Nur Handy-App: Startbildschirm, solange Python und der CAD-Kern laden */
+#startdecke {
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
+  background: var(--bg, #f4f1ec); padding: 24px;
+}
+.startkarte { max-width: 380px; text-align: center; font-family: inherit; color: var(--text, #2b2925); }
+.startkarte svg { width: 64px; height: 64px; fill: var(--akzent, #c45f1a); }
+.startkarte h1 { font-size: 22px; margin: 8px 0 18px; }
+#start-text { font-weight: 600; margin: 0 0 10px; min-height: 1.4em; }
+.startbalken { height: 8px; border-radius: 4px; background: #e2ddd4; overflow: hidden; }
+#start-balken { height: 100%; width: 0; background: var(--akzent, #c45f1a); transition: width .4s ease; }
+.start-hinweis { color: var(--muted, #7a746a); font-size: 13.5px; line-height: 1.5; margin-top: 18px; }
+@media (prefers-reduced-motion: reduce) { #start-balken { transition: none; } }

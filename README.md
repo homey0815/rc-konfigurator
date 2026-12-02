@@ -21,6 +21,31 @@ erklärt die Datei, wie du es installierst. Für Felgen-Einzelteile, den
 Toleranztest und die Bibliotheksprüfung gibt es zusätzlich ein Konsolenmenü:
 `konsole.bat`.
 
+## Handy-App (Android, offline)
+
+Der Konfigurator läuft auch als App direkt auf dem Handy – ohne PC und ohne Server.
+Python, build123d und der CAD-Kern OpenCascade laufen dabei als WebAssembly im Browser
+(Projekte Pyodide und OCP.wasm). Es ist derselbe Code wie am PC.
+
+1. Die App liegt als Web-App auf GitHub Pages (siehe unten). Adresse in **Chrome auf dem
+   Handy** öffnen.
+2. Beim ersten Start lädt sie ihre Rechenteile (ca. 75 MB, einmalig – am besten im WLAN).
+3. Chrome-Menü (⋮) → **„App installieren“** bzw. „Zum Startbildschirm hinzufügen“.
+   Ab dann startet sie wie eine normale App und läuft **ohne Internet**.
+
+Bedienung: oben zwischen **Einstellen** und **Ansehen & Export** wechseln. Der Export
+erzeugt eine ZIP-Datei (3MF/STEP/STL, Stückliste, Montageanleitung), die im Download-Ordner
+landet oder über **Teilen** direkt an Bambu Handy, Google Drive o. Ä. geht. Gespeicherte
+Projekte bleiben im Speicher der App.
+
+Ein Start dauert auf dem PC etwa 30 Sekunden, auf dem Handy rechne mit ca. einer Minute;
+eine Neuberechnung danach einige Sekunden.
+
+**Veröffentlichen:** Der Workflow `.github/workflows/app.yml` baut die App bei jedem Push mit
+`python app/baue.py` und stellt sie auf GitHub Pages bereit (einmalig: Repository → Settings →
+Pages → Source „GitHub Actions“). Lokal testen: `python app/baue.py`, dann
+`python -m http.server -d dist/app` und `http://localhost:8000` öffnen.
+
 ## So arbeitest du damit
 
 Links gehst du fünf Schritte durch. Rechts siehst du sofort das ganze Fahrzeug
@@ -131,7 +156,7 @@ einer Schraube, Halter mit senkrechtem Langloch) drückt das obere Trum nach
 unten. Reicht der Weg nicht, schlägt das Programm einen um 1–2 mm geänderten
 Radstand vor, mit dem es passt.
 
-## Ehrlicher Stand (0.5)
+## Ehrlicher Stand (0.6)
 
 - **Die Vorauswahl nutzt jetzt echte Kaufteile** (Hobbywing, Gens ace, Hitec,
   Tamiya, Austar, Lager mit Normbezeichnung) mit Maßen aus Datenblättern und

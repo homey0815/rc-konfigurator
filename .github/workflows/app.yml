@@ -1,0 +1,48 @@
+name: Handy-App bauen und veröffentlichen
+
+# Baut die offline-fähige Web-App (app/baue.py) und stellt sie auf GitHub Pages bereit.
+# Einmalig im Repository einstellen: Settings → Pages → Source: „GitHub Actions“.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pyodide und Wheels zwischenspeichern
+        uses: actions/cache@v4
+        with:
+          path: .app-cache
+          key: app-cache-${{ hashFiles('app/baue.py') }}
+      - name: App bauen
+        run: |
+          pip install pillow
+          python app/baue.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/app
+
+  veroeffentlichen:
+    needs: bauen
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

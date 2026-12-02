@@ -30,6 +30,7 @@ Konfiguration ─► Auflösen ─► Layout ─► Druckteile ─► Prüfungen
 | Generatoren | `rckonfig/fahrzeug/teile.py`, `rckonfig/generatoren/` | bauen nur nach Layout-Zahlen, keine festen Fahrzeugmaße |
 | Aufbau | `rckonfig/fahrzeug/aufbau.py` | Instanzen, Druckausrichtung, Kaufteil-Körper, Kollisionen, Stückliste, Kennwerte |
 | Oberfläche | `rckonfig/ui/` | HTTP-Server auf 127.0.0.1, three.js lokal eingebunden |
+| Handy-App | `app/` | dieselbe Oberfläche; statt HTTP ein Web-Worker mit Pyodide + OCP.wasm (`rechner.js`, `bruecke.py`), Service Worker für offline, `baue.py` erzeugt `dist/app` |
 
 **Rollen** verbinden Fahrzeug und Bibliothek. Eine Rolle wie „Radlager“
 verweist auf eine Kategorie wie „lager“. Dieselbe Kategorie kann mehrere Rollen
@@ -115,6 +116,7 @@ Spannrolle: Durchbiegung h des Trums der Länge c ergibt den Längengewinn
       Draufsicht-Schwenkprüfung gegen Rad und Achsschenkel (Übersetzung 0,54 / 0,45)
 - [x] Spannrolle für den vorderen Allrad-Riemen, Radstand-Vorschlag wenn der Weg nicht reicht
 - [x] Echte Kaufteile mit Datenblattmaßen, Link und Liste geschätzter Felder
+- [x] Handy-App: offline-fähige Web-App (Pyodide + OCP.wasm), Projekte in IndexedDB, Export als ZIP
 - [ ] Kardanantrieb mit Kegelrad-Differentialen
 - [ ] Gedruckte Differentiale, Dämpfer, Zahnräder
 - [ ] Weitere Klassen: Buggy, Crawler (Starrachsen)

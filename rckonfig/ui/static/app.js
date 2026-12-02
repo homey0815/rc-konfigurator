@@ -1,6 +1,9 @@
-// RC-Konfigurator – Oberfläche. Läuft komplett lokal, spricht nur mit dem eigenen Server.
+// RC-Konfigurator – Oberfläche. Läuft komplett lokal: am PC mit dem eigenen Server, in der
+// Handy-App mit Python im Browser (window.RC_TRANSPORT, siehe app/transport.js).
 import * as THREE from "three";
-import { OrbitControls } from "/static/vendor/OrbitControls.js";
+import { OrbitControls } from "./vendor/OrbitControls.js";
+
+const APP = window.RC_TRANSPORT || null; // gesetzt in der Handy-App
 
 // ------------------------------------------------------------------ Zustand
 const STANDARD = () => ({
@@ -48,6 +51,7 @@ function h(tag, attrs = {}, ...kinder) {
 const leeren = (el) => { while (el.firstChild) el.removeChild(el.firstChild); return el; };
 
 async function api(pfad, daten) {
+  if (APP) return APP.api(pfad, daten);
   const r = await fetch(pfad, daten === undefined ? {} : {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(daten),
   });
@@ -284,7 +288,8 @@ async function berechnen() {
   try {
     r = await api("/api/berechnen", z.konfig);
   } catch (e) {
-    r = { ok: false, fehler: [`Server nicht erreichbar (${e.message}). Läuft das Fenster mit dem RC-Konfigurator noch?`] };
+    r = { ok: false, fehler: [APP ? `Berechnung fehlgeschlagen: ${e.message}`
+      : `Server nicht erreichbar (${e.message}). Läuft das Fenster mit dem RC-Konfigurator noch?`] };
   }
   if (nr !== anfrageNr) return; // veraltet
   z.ergebnis = r;
@@ -350,7 +355,7 @@ function zeichneDruck(r) {
 
   const box = h("div", { class: "exportbox" },
     h("h3", {}, "Export"),
-    h("div", { class: "feld" }, h("label", {}, "Ordner"),
+    APP ? null : h("div", { class: "feld" }, h("label", {}, "Ordner"),
       h("input", { type: "text", id: "zielordner", value: z.ziel || "", placeholder: `ausgabe/${z.konfig.name}`, oninput: (e) => (z.ziel = e.target.value) })),
     h("div", { class: "formate" }, formate.map(([k, name]) => h("label", {},
       h("input", { type: "checkbox", checked: z.formate[k], onchange: (e) => (z.formate[k] = e.target.checked) }), name))),
@@ -372,6 +377,13 @@ function zeichneDruck(r) {
 function zeigeExport(box, e) {
   leeren(box);
   if (!e.ok) { box.append(h("span", { class: "nok" }, e.fehler.join("; "))); return; }
+  if (APP) {
+    box.append(h("div", { class: "ok" }, `✓ ${e.dateien.length} Dateien in ${e.zipname}`),
+      h("div", { class: "knopfzeile" },
+        h("button", { class: "klein", onclick: () => APP.speichern(e) }, "Herunterladen"),
+        APP.kannTeilen(e) ? h("button", { class: "leise klein", onclick: () => APP.teilen(e) }, "Teilen …") : null));
+    return;
+  }
   box.append(h("div", { class: "ok" }, `✓ ${e.dateien.length} Dateien gespeichert in`), h("div", {}, e.ordner),
     h("button", { class: "leise klein", style: "margin-top:8px", onclick: () => api("/api/ordner", { pfad: e.ordner }) }, "Ordner öffnen"));
 }
@@ -391,7 +403,10 @@ async function exportieren(ev) {
   knopf.disabled = false;
   knopf.textContent = alt;
   zeichneDruck(z.ergebnis);
-  if (z.letzterExport.ok) toast("Export fertig");
+  if (z.letzterExport.ok) {
+    toast("Export fertig");
+    if (APP) APP.speichern(z.letzterExport);
+  }
 }
 
 function zeichneKauf(r) {
@@ -549,7 +564,8 @@ function ansichtZuruecksetzen() {
   const box = new THREE.Box3().setFromObject(gruppe);
   if (box.isEmpty()) return;
   const mitte = box.getCenter(new THREE.Vector3());
-  const r = box.getSize(new THREE.Vector3()).length();
+  // im Hochformat weiter weg, damit das ganze Fahrzeug ins schmale Fenster passt
+  const r = box.getSize(new THREE.Vector3()).length() * Math.max(1, 1.25 / Math.max(kamera.aspect || 1, 0.3));
   steuerung.target.copy(mitte);
   kamera.position.set(mitte.x - r * 0.85, mitte.y - r * 0.95, mitte.z + r * 0.65);
   raster.position.set(mitte.x, mitte.y, 0);
@@ -557,7 +573,7 @@ function ansichtZuruecksetzen() {
 }
 
 async function ladeModell(r) {
-  const puffer = await (await fetch(`/api/mesh/${r.schluessel}`)).arrayBuffer();
+  const puffer = APP ? await APP.bytes(r.schluessel) : await (await fetch(`/api/mesh/${r.schluessel}`)).arrayBuffer();
   for (const kind of [...gruppe.children]) { kind.geometry?.dispose(); kind.material?.dispose(); gruppe.remove(kind); }
   for (const v of r.vorschau) {
     const pos = new Float32Array(puffer, v.pos[0], v.pos[1] * 3);
@@ -694,6 +710,19 @@ function zusammenfuehren(basis, neu) {
 }
 
 // ------------------------------------------------------------------ Start
+document.body.dataset.mobil = "einstellen";
+for (const b of document.querySelectorAll("#mobilwahl button")) {
+  b.addEventListener("click", () => {
+    document.body.dataset.mobil = b.dataset.mobil;
+    for (const x of document.querySelectorAll("#mobilwahl button")) x.classList.toggle("aktiv", x === b);
+    if (b.dataset.mobil === "ansehen") {
+      requestAnimationFrame(() => {
+        groesse();
+        if (!z.mobilGesehen) { z.mobilGesehen = true; $("btn-ansicht").click(); } // Kamera auf das jetzt sichtbare Fenster einpassen
+      });
+    }
+  });
+}
 (async function start() {
   z.stamm = await api("/api/stammdaten");
   if (z.stamm.bibliothek_fehler.length) {
