@@ -78,7 +78,11 @@ def anleitung(e) -> list[Schritt]:
         f"Riemen hinten ({e.kennwerte['Riemen hinten']}) über Mittelwelle und Diff legen.",
     ]
     if allrad:
-        texte.append(f"Riemen vorn ({e.kennwerte['Riemen vorn']}) auflegen.")
+        texte.append(f"Riemen vorn ({e.kennwerte['Riemen vorn']}) auflegen. Spannrollenhalter neben dem "
+                     "Riemen auf die Platte schrauben, die zwei Lager als Rolle auf die Achsschraube stecken "
+                     f"und im Langloch nach unten drücken, bis der Riemen straff ist (ca. "
+                     f"{L.sp_h:.0f} mm unter der geraden Linie). Er darf sich nicht mehr überspringen lassen, "
+                     "aber das Diff muss leicht drehen.")
     texte += [
         f"Ritzel ({t['ritzel'].zaehne} Z) auf die Motorwelle, Madenschraube auf die Abflachung.",
         "Motor von außen an den Getriebeträger schrauben. Vor dem Festziehen einen Papierstreifen zwischen "
@@ -86,7 +90,7 @@ def anleitung(e) -> list[Schritt]:
         "so stimmt das Zahnflankenspiel.",
     ]
     schritte.append(Schritt("Mittelwelle, Riemen und Motor", texte,
-                            ["mittelwellenbock", "getriebetraeger", rs, "mittelwelle", "hauptzahnrad", "motor",
+                            ["mittelwellenbock", "getriebetraeger", "spannrollenhalter", "spannrolle", rs, "mittelwelle", "hauptzahnrad", "motor",
                              "ritzel"] + riemen))
 
     # ------------------------------------------------------------ Fahrwerk
@@ -94,7 +98,8 @@ def anleitung(e) -> list[Schritt]:
     schritte.append(Schritt(
         "Querlenker und Achsschenkel",
         [f"Querlenker mit Stiften Ø{L.stift:g} durch die Laschen der Wangen befestigen. Sie müssen frei "
-         "auf und ab schwingen.",
+         "auf und ab schwingen. Querlenker A kommt vorn links und hinten rechts, B vorn rechts und hinten "
+         "links – der Ausleger für den Dämpfer zeigt immer vom Fahrzeug weg nach vorn bzw. hinten.",
          "Achsschenkel A gehört vorn links und hinten rechts, B vorn rechts und hinten links "
          "(Lenkhebel zeigt immer zur Fahrzeugmitte).",
          f"Achsschenkel mit einem Stift Ø{L.stift:g} von oben durch Gabel und Querlenkerauge befestigen.",
@@ -106,10 +111,12 @@ def anleitung(e) -> list[Schritt]:
                                                          if L.z_sturz in L.sturz_loecher else 1, "mittleren")
     schritte.append(Schritt(
         "Dämpferbrücken, Dämpfer und Sturzstangen",
-        ["Dämpferbrücken außen an die Bulkhead-Wangen schrauben.",
-         f"Dämpfer unten am Querlenker, oben an der Dämpferbrücke befestigen (je eine Distanzhülse "
-         "zwischen Auge und Brücke).",
-         f"Sturzstangen vom Kugelkopf oben auf dem Achsschenkel zum {loch} Loch der Dämpferbrücke.",
+        ["Dämpferbrücken außen an die Bulkhead-Wangen schrauben – der gekröpfte Ausleger zeigt nach außen.",
+         f"Dämpfer unten vorn am Ausleger des Querlenkers, oben an der Rückseite des Brücken-Auslegers "
+         "befestigen (je eine Distanzhülse zwischen Auge und Lasche).",
+         f"Sturzstangen vom Kugelkopf oben auf dem Achsschenkel zum {loch} Loch der Dämpferbrücke"
+         + (" (Kugelkopf auf der Innenseite der Brücke, damit die Stange am Dämpfer vorbeiläuft)."
+            if L.sturz_hinten else "."),
          f"Länge so einstellen, dass das Rad senkrecht steht ({e.kennwerte['Sturz einstellen']}). "
          "Für mehr Grip später ca. −1° Sturz."],
         ["daempferbruecke", "daempfer", "sturz"]))
@@ -152,7 +159,7 @@ def anleitung(e) -> list[Schritt]:
 
     if "karosseriepfosten" in ids:
         schritte.append(Schritt("Karosseriehalter",
-                                ["Karosseriepfosten außen an die Dämpferbrücken schrauben. Die Höhe der "
+                                ["Karosseriepfosten vorn an die Ausleger der Dämpferbrücken schrauben. Die Höhe der "
                                  "Karosserie über die drei Querbohrungen einstellen."],
                                 ["karosseriepfosten"]))
 

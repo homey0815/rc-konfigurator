@@ -67,6 +67,15 @@ Vorspuränderung im nutzbaren Federweg minimal wird. Gleichzeitig wird der
 Ackermann-Wert gehalten. Das mittlere Sturzstangen-Loch wird per Halbierung auf
 die Soll-Sturzänderung gelegt.
 
+Der Dämpfer steht um `k_x + r_Dämpfer + 1,5s` vor der Achse. Seine Querlage
+wird so weit außen gewählt, wie es die Draufsicht-Prüfung erlaubt: Rad und
+Achsschenkel werden als Rechtecke um den Achsschenkelstift über den ganzen
+Lenkeinschlag (+2°) gedreht, der Dämpfer ist ein Kreis. Läuft die Sturzstange
+zu dicht am Dämpfer vorbei, wandert ihr Kugelkopf auf die Rückseite der Brücke.
+
+Spannrolle: Durchbiegung h des Trums der Länge c ergibt den Längengewinn
+`ΔL = 2·√((c/2)² + h²) − c`; h ist auf 55 % des Abstands der beiden Trume begrenzt.
+
 ## Konventionen
 
 - **Einheit:** mm.
@@ -102,8 +111,10 @@ die Soll-Sturzänderung gelegt.
 - [x] Gewichtsverteilung und Schwerpunkt, Ausgleichsgewicht
 - [x] Druckempfehlungen je Teil, Montageanleitung, Projektvorlagen
 - [x] Allrad: Riemenpaar gemeinsam wählen
-- [ ] Bessere Dämpferübersetzung: breitere Querlenker mit Dämpferlasche vor der Brücke
-- [ ] Spannrolle für Allrad, wenn kein passendes Riemenpaar lieferbar ist
+- [x] Dämpfer vor dem Achsschenkel: Querlenker A/B mit Ausleger, gekröpfte Dämpferbrücke,
+      Draufsicht-Schwenkprüfung gegen Rad und Achsschenkel (Übersetzung 0,54 / 0,45)
+- [x] Spannrolle für den vorderen Allrad-Riemen, Radstand-Vorschlag wenn der Weg nicht reicht
+- [x] Echte Kaufteile mit Datenblattmaßen, Link und Liste geschätzter Felder
 - [ ] Kardanantrieb mit Kegelrad-Differentialen
 - [ ] Gedruckte Differentiale, Dämpfer, Zahnräder
 - [ ] Weitere Klassen: Buggy, Crawler (Starrachsen)

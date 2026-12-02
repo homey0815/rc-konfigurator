@@ -1,6 +1,7 @@
 name: vorlage-tourenwagen-allrad
 massstab: '1:10'
 antrieb: allrad_riemen
+radstand: 258.5  # +1,5 mm gegenüber Standard: damit passt das Riemenpaar mit Spannrolle
 felge:
   einpresstiefe: 3.0
   design: {typ: speichen, anzahl: 5, breite: 5.0, breite_aussen: 7.0}

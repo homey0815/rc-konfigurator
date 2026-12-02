@@ -24,17 +24,19 @@ class Druckempfehlung:
 
 # (Wände, Füllung, Schichthöhe, Hinweis) je Druckteil-ID; Material kommt aus dem Profil
 _TABELLE: dict[str, tuple[int, int, float, str]] = {
-    "querlenker": (6, 100, 0.16, "Hauptlast bei Unfällen – voll drucken, flach liegend"),
+    "querlenker-a": (6, 100, 0.16, "Hauptlast bei Unfällen – voll drucken, flach liegend"),
+    "querlenker-b": (6, 100, 0.16, "Hauptlast bei Unfällen – voll drucken, flach liegend"),
     "achsschenkel-a": (6, 100, 0.16, "voll drucken; Lagersitze nach dem Druck mit dem Lager prüfen"),
     "achsschenkel-b": (6, 100, 0.16, "voll drucken; Lagersitze nach dem Druck mit dem Lager prüfen"),
     "bulkhead-wange": (5, 60, 0.2, "liegt auf der Außenseite, Lagersitz senkrecht"),
     "bulkhead-bruecke": (4, 50, 0.2, ""),
-    "daempferbruecke": (5, 100, 0.2, "dünn und hoch belastet – voll drucken"),
+    "daempferbruecke": (5, 100, 0.2, "stehend drucken (Schräge 45°, ohne Stützen); dünn und hoch belastet – voll drucken"),
     "lenkfuehrung": (4, 40, 0.16, "Tunnel nach dem Druck mit dem Schieber auf Leichtgängigkeit prüfen"),
     "lenkschieber": (4, 100, 0.12, "feine Schichten für eine glatte Gleitfläche"),
     "mittelwellenbock": (5, 60, 0.2, ""),
     "getriebetraeger": (5, 60, 0.2, "Langlöcher für das Zahnflankenspiel nicht nacharbeiten müssen: Maßhaltigkeit prüfen"),
     "riemenscheibe": (4, 100, 0.12, "feine Schichten für saubere Zähne"),
+    "spannrollenhalter": (5, 60, 0.2, "Langloch senkrecht – liegend drucken, damit es maßhaltig bleibt"),
     "servopfosten": (3, 40, 0.2, ""),
     "akkuhalter": (3, 30, 0.2, ""),
     "karosseriepfosten": (3, 40, 0.2, ""),
@@ -52,7 +54,7 @@ def empfehlung(teil_id: str, material: str) -> Druckempfehlung:
                                "weiches Material: langsam drucken (ca. 30 mm/s), Gyroid-Füllung für die Dämpfung")
     w, f, sch, h = _TABELLE.get(teil_id, (4, 40, 0.2, ""))
     hinweis = h
-    if material.upper().startswith("PLA") and teil_id in ("querlenker", "achsschenkel-a", "achsschenkel-b",
+    if material.upper().startswith("PLA") and teil_id in ("querlenker-a", "querlenker-b", "achsschenkel-a", "achsschenkel-b",
                                                            "daempferbruecke", "bulkhead-wange"):
         hinweis = (hinweis + "; " if hinweis else "") + "PLA wird bei Wärme weich und bricht spröde – PETG oder ASA besser"
     return Druckempfehlung(material, w, f, sch, hinweis)

@@ -145,24 +145,53 @@ def berechne_layout(a: Aufgeloest) -> Layout:
     d = t["daempfer"]
     L.daempfer = d
     # Dämpfer unten möglichst weit außen, aber mit Abstand zum (einlenkenden) Achsschenkel
-    # Beim Einlenken überstreicht der Achsschenkel einen Kreis um den Achsschenkelstift
-    L.x_s_off = 3.5 * s  # Dämpferachse vor der Querlenkermitte (nach außen)
-    r_schwenk = math.hypot(L.k_x, L.y_o - L.y_k_koerper)
-    abstand = r_schwenk + d.koerper_d / 2 + 1 * s
-    y_frei = L.y_o - math.sqrt(max(abstand ** 2 - L.x_s_off ** 2, 0))
-    L.y_s = min(L.y_i + 0.65 * (L.y_o - L.y_i), L.y_k_koerper - d.koerper_d / 2 - 2 * s - 0.5, y_frei)
+    # Der Dämpfer steht vor dem Achsschenkel (in X), damit sein Fußpunkt weit außen am Querlenker
+    # sitzen kann (Ausleger am Querlenker). Grenze ist dann nur das einlenkende Rad.
+    r_d = d.koerper_d / 2
+    L.x_s_off = L.k_x + r_d + 1.5 * s
+    tm = a.konfig.lenkung.einschlag + 2
+    w_in = L.y_rad_innen - L.y_o
+    rad = (-L.R, L.R, w_in, w_in + L.radbreite)
+    schenkel = (-L.k_x, L.k_x, L.y_k_koerper - L.y_o - 1 * s, L.R)
+    dd = L.r_t + 3 * s
+    while dd < L.y_o - L.y_i and not (
+        _schwenk_frei(L.x_s_off, -dd, rad, r_d + 1.5 * s, tm)
+        and _schwenk_frei(L.x_s_off, -dd, schenkel, r_d + 1 * s, tm)
+    ):
+        dd += 0.25
+    L.y_s = min(L.y_o - dd, L.y_i + 0.75 * (L.y_o - L.y_i))
     if L.y_s < L.y_i + L.r_t + 2 * s:
         f.append("Dämpfer zu dick für die Querlenkerlänge – schlankere Dämpfer oder breitere Spur wählen")
+    # Dämpferbrücke: unterer Teil an den Wangen, oben ein nach außen gekröpfter Ausleger,
+    # an dessen Rückseite der Dämpfer hängt
+    L.turm_t = 4 * s
+    L.turm_y_unten = L.y_s - r_d - 1 * s
+    L.turm_x_ohr0 = L.x_s_off + r_d + 1 * s  # relativ zur Achse
+    L.turm_x_ohr1 = L.turm_x_ohr0 + 4 * s
+    # Sturzstangen-Kugelkopf an der Dämpferbrücke: vorn, wenn die Stange am Dämpfer vorbeikommt,
+    # sonst auf der Rückseite der Brücke
+    L.sturz_x, L.sturz_y = L.Db / 2 + L.turm_t + 2 * s, L.Wb / 2 + 3 * s
+    L.sturz_hinten = _strecke_abstand(L.x_s_off, L.y_s, L.sturz_x, L.sturz_y, 0, L.y_o) < r_d + 2.5 * s
+    if L.sturz_hinten:
+        # so weit nach hinten wie nötig (höchstens bis 6s hinter die Brücke)
+        for k in range(12):
+            L.sturz_x, L.sturz_y = L.Db / 2 - (3 + 0.25 * k) * s, L.Wb / 2 + 4 * s
+            if _strecke_abstand(L.x_s_off, L.y_s, L.sturz_x, L.sturz_y, 0, L.y_o) >= r_d + 2.2 * s:
+                break
+        if _strecke_abstand(L.x_s_off, L.y_s, L.sturz_x, L.sturz_y, 0, L.y_o) < r_d + 2 * s:
+            L.hinweise.append("Sturzstange läuft dicht am Dämpfer vorbei – nach dem Aufbau prüfen")
     L.z_ls = L.z_l + 6 * s
     L.z_sh = L.z_ls + d.laenge - 0.3 * d.hub
     L.turm_t = 4 * s
     L.z_turm_top = L.z_sh + 6 * s
     L.z_sturz = L.z_top_k + 6 * s
+    L.z_kroepfung = L.z_sh - 4 * s - (L.turm_x_ohr0 - L.Db / 2)
 
     # ------------------------------------------------------------- Antrieb
     rm = t["riemen"]
     L.riemen = rm
     L.pt = rm.teilung
+    L.riemen_t = 0.63 * rm.teilung  # Gesamtdicke (Zahn + Rücken), Richtwert
     L.d_diff = diff.riemenscheibe_zaehne * L.pt / math.pi
     L.rs_gedruckt = "riemenscheibe" not in t
     if not L.rs_gedruckt:
@@ -233,42 +262,38 @@ def berechne_layout(a: Aufgeloest) -> Layout:
         _, L.z_riemen_h, L.c_h = min(kandidaten)
         L.x_m = L.x_h + L.c_h
     else:
-        # Allrad: beide Riemen als Paar wählen, sodass sie dieselbe Mittelwellenlage wollen
-        vorn = []
-        for z in rm.zaehne:
-            c = achsabstand_fuer(z * L.pt, L.d_diff, L.d_lp)
-            vorn.append((z, L.x_v - c))
+        # Allrad: Mittelwelle sitzt exakt für den hinteren Riemen. Der vordere Riemen wird etwas
+        # länger als nötig gewählt; den Überschuss nimmt eine Spannrolle auf dem oberen Trum auf.
         bestes = None
         for _, zh, ch in kandidaten:
             xh = L.x_h + ch
-            for zv, xv in vorn:
-                if not (L.x_h + c_min <= xv <= L.x_h + c_max):
-                    continue
-                wert = abs(xh - xv) * 20 + abs((xh + xv) / 2 - x_m_ziel)
-                if bestes is None or wert < bestes[0]:
-                    bestes = (wert, zh, ch, zv, xh, xv)
+            c_v = L.x_v - xh
+            if not (c_min <= c_v <= c_max) or abs(xh - x_m_ziel) > 0.12 * L.radstand:
+                continue
+            noetig = riemenlaenge(c_v, L.d_diff, L.d_lp)
+            dl_max = _spann_dl(c_v, _spann_hmax(L))
+            for zv in rm.zaehne:
+                ueber = zv * L.pt - noetig
+                if 0.15 * s <= ueber <= dl_max:
+                    wert = abs(xh - x_m_ziel) + 2 * ueber
+                    if bestes is None or wert < bestes[0]:
+                        bestes = (wert, zh, ch, zv)
         if bestes is None:
             _, L.z_riemen_h, L.c_h = min(kandidaten)
-            L.x_m = L.x_h + L.c_h
         else:
-            _, L.z_riemen_h, _, L.z_riemen_v, xh, xv = bestes
-            L.x_m = (xh + xv) / 2
-            L.c_h = L.x_m - L.x_h
+            _, L.z_riemen_h, L.c_h, L.z_riemen_v = bestes
+        L.x_m = L.x_h + L.c_h
     L.x_mot = L.x_m - L.a_g
 
     if a.vorn_angetrieben:
         L.c_v = L.x_v - L.x_m
         if L.z_riemen_v is None:
             noetig = riemenlaenge(L.c_v, L.d_diff, L.d_lp)
-            L.z_riemen_v = min(rm.zaehne, key=lambda z: abs(z * L.pt - noetig))
+            laenger = [z for z in rm.zaehne if z * L.pt >= noetig]
+            L.z_riemen_v = min(laenger) if laenger else max(rm.zaehne)
         ab_v = L.z_riemen_v * L.pt - riemenlaenge(L.c_v, L.d_diff, L.d_lp)
-        ab_h = L.z_riemen_h * L.pt - riemenlaenge(L.c_h, L.d_diff, L.d_lp) if L.z_riemen_h else 0.0
-        L.riemen_v_abweichung = max(ab_v, ab_h, key=abs)
-        if abs(L.riemen_v_abweichung) > 0.6:
-            L.hinweise.append(
-                f"Riemenpaar: Längen weichen bis {L.riemen_v_abweichung:+.1f} mm vom Ideal ab – "
-                "eine Spannrolle oder etwas Vorspannung ist nötig"
-            )
+        L.riemen_v_abweichung = ab_v
+        _spannrolle_auslegen(L, ab_v)
         L.riemen_v_schraeg = math.degrees(math.atan2(L.y_r2 - L.y_r, L.c_v))
 
     # ------------------------------------------------------------- Chassis
@@ -319,7 +344,7 @@ def berechne_layout(a: Aufgeloest) -> Layout:
 
     # Karosseriehalter und Spurstangenpunkte
     L.y_pfosten = L.Wb / 2 - 4 * s
-    L.pfosten_z = (L.z_sh - 8 * s, L.z_sh - 2 * s)
+    L.pfosten_z = (L.z_sh - 2 * s, L.z_sh + 3.5 * s)
     L.karosserie_h = v.karosserie_hoehe
 
     # Höhe der Lenkung: über den Riemen hinweg (gleiche Teile vorn und hinten)
@@ -357,13 +382,13 @@ def _ecke(L: Layout, y_b: float | None = None, z_sturz: float | None = None) -> 
     """Gelenkpunkte vorn links für die Kinematik."""
     s = L.s
     d = L.daempfer
-    turm_x = L.x_v + L.Db / 2 + L.turm_t + 2 * s
+    turm_x = L.x_v + L.sturz_x
     hx, hy = getattr(L, "lenkhebel", (L.lk_x, L.y_o - 5 * s))
     return Ecke(
         lenker_innen=(L.x_v, L.y_i, L.z_l),
         lenker_aussen=(L.x_v, L.y_o, L.z_l),
         sturz_oben_ks=(L.x_v, L.y_o, L.z_top_k + 3 * s),
-        sturz_oben_turm=(turm_x, L.Wb / 2 + 3 * s, z_sturz if z_sturz is not None else L.z_sturz),
+        sturz_oben_turm=(turm_x, L.sturz_y, z_sturz if z_sturz is not None else L.z_sturz),
         radmitte=(L.x_v, L.spur / 2, L.z_a),
         lenkhebel=(hx, hy, getattr(L, "z_hebel_kugel", L.z_kugel)),
         spurstange_innen=(L.lk_x, y_b if y_b is not None else getattr(L, "y_B", L.y_i + 2 * s), L.z_kugel),
@@ -383,7 +408,7 @@ def _sturz_auslegen(L: Layout) -> None:
     L.sturz_referenz = 5 * s  # Einfederweg, auf den sich die Sturzänderung bezieht
     z_ks = L.z_top_k + 3 * s
     z_min = L.z_l + L.r_t + 2 * s + 6 * s
-    z_max = L.z_turm_top - 6 * s
+    z_max = min(L.z_turm_top - 6 * s, L.z_kroepfung - 3 * s)
     e = _ecke(L, z_sturz=z_ks)
     turm = e.sturz_oben_turm
 
@@ -513,3 +538,81 @@ def _lenkung_auslegen(L: Layout, f: list[str]) -> None:
 def _kinematik(L: Layout) -> None:
     L.kinematik = analysiere(_ecke(L))
     L.hinweise += L.kinematik.hinweise
+
+
+def _schwenk_frei(px: float, py: float, rechteck, r: float, winkel: float) -> bool:
+    """Prüft in der Draufsicht, ob ein Kreis (Mittelpunkt px/py relativ zum Achsschenkelstift,
+    Radius r) frei bleibt, wenn sich das Rechteck um den Stift um ±winkel dreht."""
+    x0, x1, y0, y1 = rechteck
+    t = -winkel
+    while t <= winkel + 1e-9:
+        c, sn = math.cos(math.radians(t)), math.sin(math.radians(t))
+        qx, qy = c * px + sn * py, -sn * px + c * py
+        if math.hypot(max(x0 - qx, 0, qx - x1), max(y0 - qy, 0, qy - y1)) < r:
+            return False
+        t += 1
+    return True
+
+
+def _strecke_abstand(px: float, py: float, ax: float, ay: float, bx: float, by: float) -> float:
+    """Abstand des Punkts p von der Strecke a–b (Draufsicht)."""
+    vx, vy = bx - ax, by - ay
+    t = max(0.0, min(1.0, ((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy)))
+    return math.hypot(px - ax - t * vx, py - ay - t * vy)
+
+
+def _spann_hmax(L: Layout) -> float:
+    """Größte Durchbiegung des oberen Trums durch die Spannrolle (Abstand der Trume in der Mitte)."""
+    luecke = (L.d_diff + L.d_lp) / 2 - 2 * L.riemen_t
+    return 0.55 * luecke
+
+
+def _spann_dl(c: float, h: float) -> float:
+    """Längengewinn, wenn das Trum (Länge c) in der Mitte um h ausgelenkt wird."""
+    return 2 * math.hypot(c / 2, h) - c
+
+
+def _spannrolle_auslegen(L: Layout, ueber: float) -> None:
+    """Spannrolle (zwei Kugellager auf einer Schraube) in der Mitte des oberen vorderen Trums.
+    Halter steht auf der Chassisplatte, die Achse sitzt in einem senkrechten Langloch."""
+    s = L.s
+    L.sp_r = L.mwl.aussen / 2
+    L.sp_b = 2 * L.mwl.breite
+    L.sp_x = (L.x_v + L.x_m) / 2
+    L.sp_y = (L.y_r + L.y_r2) / 2
+    z_trum = (L.z_a + L.d_diff / 2 + L.z_m + L.d_lp / 2) / 2  # Teilkreislinie oben, Mitte
+    L.sp_hmax = _spann_hmax(L)
+    a = L.c_v / 2
+    if ueber <= 0:
+        h = 0.0
+    else:
+        h = math.sqrt(max((a + ueber / 2) ** 2 - a * a, 0))
+    L.sp_h = h
+    rueck = L.riemen_t / 2  # Riemenrücken über der Teilkreislinie (vereinfacht)
+    L.sp_z = z_trum + rueck + L.sp_r - h
+    L.sp_z_oben = z_trum + rueck + L.sp_r + 1 * s
+    L.sp_z_unten = z_trum + rueck + L.sp_r - L.sp_hmax
+    L.sp_t = 4 * s
+    L.sp_y_wand = L.sp_y + L.sp_b / 2 + 0.6 * s  # Innenseite des Halters (Scheibe dazwischen)
+    if ueber < 0:
+        L.hinweise.append(
+            f"Vorderer Riemen ist {-ueber:.1f} mm zu kurz – Mittelwelle lässt sich so nicht montieren; "
+            "anderen Radstand oder andere Riemenreihe wählen"
+        )
+    elif h > L.sp_hmax + 0.01:
+        dl_max = _spann_dl(L.c_v, L.sp_hmax)
+        # Radstand ändern verschiebt den Bedarf des vorderen Riemens um 2 mm je mm Radstand
+        ziel = dl_max / 2
+        schritt = L.pt * _zahnschritt(L.riemen.zaehne)
+        delta = min(((ueber - ziel) / 2, (ueber - schritt - ziel) / 2), key=abs)
+        L.hinweise.append(
+            f"Vorderer Riemen hat {ueber:.1f} mm Überlänge – mehr als die Spannrolle aufnehmen kann "
+            f"(max. {dl_max:.1f} mm). Abhilfe: Radstand auf ca. {L.radstand + delta:.1f} mm "
+            f"({delta:+.1f} mm) ändern, dann passt das Riemenpaar mit Spannrolle."
+        )
+
+
+def _zahnschritt(zaehne: list[int]) -> int:
+    """Kleinster Abstand zwischen lieferbaren Zähnezahlen der Riemenreihe."""
+    z = sorted(set(zaehne))
+    return min((b - a for a, b in zip(z, z[1:])), default=1)

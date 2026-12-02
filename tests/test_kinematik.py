@@ -49,3 +49,23 @@ def test_geradeaus_kein_sturz_keine_vorspur(bib):
     mitte = min(km.kurve, key=lambda p: abs(p.federweg))
     assert abs(mitte.federweg) < 0.6
     assert abs(mitte.vorspur) < 0.05
+
+
+@pytest.mark.parametrize("massstab, minimum", [("1:10", 0.5), ("1:16", 0.42)])
+def test_daempfer_vor_achsschenkel_gibt_gute_uebersetzung(bib, massstab, minimum):
+    L = layout(bib, massstab=massstab)
+    assert L.kinematik.uebersetzung >= minimum
+    # Dämpfer steht vor dem Achsschenkel und die Brücke hat einen gekröpften Ausleger davor
+    assert L.x_s_off > L.k_x + L.daempfer.koerper_d / 2
+    assert L.turm_x_ohr0 >= L.x_s_off + L.daempfer.koerper_d / 2
+
+
+def test_spannrolle_allrad(bib):
+    L = layout(bib, antrieb="allrad_riemen", radstand=258.5)
+    assert 0 <= L.riemen_v_abweichung
+    assert L.sp_h <= L.sp_hmax
+    assert not any("Überlänge" in h for h in L.hinweise)
+    # Standardradstand: Hinweis mit Radstand-Vorschlag
+    L2 = layout(bib, antrieb="allrad_riemen")
+    if L2.sp_h > L2.sp_hmax:
+        assert any("Radstand auf ca." in h for h in L2.hinweise)

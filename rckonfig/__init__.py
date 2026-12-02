@@ -5,4 +5,4 @@ Konventionen im gesamten Projekt:
 - Druckteile werden so erzeugt, wie sie auf dem Druckbett liegen (Z = Druckrichtung).
 """
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"

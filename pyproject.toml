@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rckonfig"
-version = "0.4.0"
+version = "0.5.0"
 description = "Konfigurator für selbstgebaute RC-Chassis aus 3D-Druckteilen um vorgewählte Kaufteile"
 readme = "README.md"
 requires-python = ">=3.10"

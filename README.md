@@ -117,23 +117,41 @@ spätere Abstimmung. Die Spurstangen sitzen dort, wo sie beim Einfedern
 denselben Bogen beschreiben wie der Lenkhebel. So bleibt die Vorspur beim
 Federn praktisch konstant (1:10: unter 0,1°).
 
-## Ehrlicher Stand (0.4)
+Die Dämpfer stehen vor den Achsschenkeln (an der Hinterachse dahinter). Der
+Querlenker hat dafür einen Ausleger nach vorn, die Dämpferbrücke oben einen
+unter 45° gekröpften Ausleger, an dessen Rückseite der Dämpfer hängt. So sitzt
+der Dämpferfuß weit außen am Querlenker; der Abstand zum einlenkenden Rad wird
+in der Draufsicht über den ganzen Lenkeinschlag geprüft. Dämpferübersetzung:
+ca. 0,54 (1:10) bzw. 0,45 (1:16). Weil die Ausleger nach vorn zeigen, gibt es
+Querlenker A und B (wie bei den Achsschenkeln).
 
-- **Alle Maße in der Bibliothek sind generische Richtwerte.** Sie sind keine
-  Herstellerangaben. Bevor du druckst, miss deine echten Teile nach und lege sie
-  als eigene Einträge an, siehe [CONTRIBUTING.md](CONTRIBUTING.md). Für 1:16
-  sind die Werte nur grob abgeleitet.
+Bei Allrad sitzt die Mittelwelle genau passend für den hinteren Riemen. Der
+vordere Riemen wird etwas länger gewählt; eine Spannrolle (zwei Kugellager auf
+einer Schraube, Halter mit senkrechtem Langloch) drückt das obere Trum nach
+unten. Reicht der Weg nicht, schlägt das Programm einen um 1–2 mm geänderten
+Radstand vor, mit dem es passt.
+
+## Ehrlicher Stand (0.5)
+
+- **Die Vorauswahl nutzt jetzt echte Kaufteile** (Hobbywing, Gens ace, Hitec,
+  Tamiya, Austar, Lager mit Normbezeichnung) mit Maßen aus Datenblättern und
+  Link zum Hersteller oder Händler. Was das Datenblatt nicht nennt (z. B.
+  Lochabstand am Motor, Laschenmaße am Servo), steht in der Einkaufsliste als
+  „geschätzt“ – genau diese Maße vor dem Druck nachmessen. Antriebsteile
+  (Ritzel, Hauptzahnrad, Diff, Riemen, Antriebswellen) und der Großteil von 1:16
+  sind weiterhin generische Richtwerte.
 - **Die Geometrie ist ein schlüssiger Entwurf, aber nicht fahrerprobt.**
   Lenkung und Kinematik sind starr gerechnet, also ohne Spiel und
   Nachgiebigkeit. Die Festigkeit der Teile ist nicht berechnet; die
   Druckempfehlungen sind Erfahrungswerte.
-- **Die Dämpferübersetzung ist klein (ca. 0,37 in 1:10).** Der Dämpfer muss
-  innen am Querlenker sitzen, damit der einlenkende Achsschenkel ihn nicht
-  trifft. Das gleichen weichere Federn aus, das Programm nennt den Faktor.
+- **Dämpferlängen der Tamiya-Dämpfer** stammen aus Herstellerangaben relativ
+  zueinander und Nutzermessungen, nicht aus einer Maßzeichnung.
 - **Das Druckprofil ist unkalibriert, bis du den Toleranztest gemacht hast**
   (`konsole.bat` → Toleranztest).
 - **Noch nicht gebaut:** Kardanantrieb sowie gedruckte Differentiale und
-  Dämpfer. Sie sind in der Oberfläche als „in Planung“ sichtbar. Den Servo-Saver
+  Dämpfer. Für den Kardan fehlen belastbare Kaufteil-Daten (Kegelrad-Diffs mit
+  Gehäusemaßen, Kardanwellen mit Längen) – ohne die würde das Programm nur
+  raten. Sie sind in der Oberfläche als „in Planung“ sichtbar. Den Servo-Saver
   kaufst du. Das Programm sagt dir, in welchem Abstand der Kugelkopf sitzen
   muss.
 

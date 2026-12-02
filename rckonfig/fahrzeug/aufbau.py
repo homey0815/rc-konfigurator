@@ -153,10 +153,14 @@ def baue_fahrzeug(konfig: FahrzeugKonfig, bib: Bibliothek) -> Ergebnis:
     neu("bulkhead-bruecke", "Bulkhead-Brücke", "bulkheads", bruecke, [bruecke, drehen_z180(bruecke)])
 
     turm = T.daempferbruecke(L)
-    neu("daempferbruecke", "Dämpferbrücke", "daempferbruecken", turm, [turm, drehen_z180(turm)], liegend_x)
+    neu("daempferbruecke", "Dämpferbrücke", "daempferbruecken", turm, [turm, drehen_z180(turm)])
 
     arm = T.querlenker(L)
-    neu("querlenker", "Querlenker", "querlenker", arm, _vier(arm))
+    arm_b = spiegeln_y(arm)
+    neu("querlenker-a", "Querlenker A (vorn links / hinten rechts)", "querlenker", arm,
+        [arm, drehen_z180(arm)])
+    neu("querlenker-b", "Querlenker B (vorn rechts / hinten links)", "querlenker", arm_b,
+        [arm_b, drehen_z180(arm_b)])
 
     ks = T.achsschenkel(L)
     ks_b = spiegeln_y(ks)
@@ -172,6 +176,11 @@ def baue_fahrzeug(konfig: FahrzeugKonfig, bib: Bibliothek) -> Ergebnis:
     traeger, loecher = T.getriebetraeger(L)
     neu("getriebetraeger", "Getriebeträger (Motor + Mittelwelle)", "getriebe", traeger, [traeger], liegend_y)
     plattenloecher += loecher
+
+    if a.vorn_angetrieben:
+        sp, loecher = T.spannrollenhalter(L)
+        neu("spannrollenhalter", "Spannrollenhalter (vorderer Riemen)", "getriebe", sp, [sp], liegend_y)
+        plattenloecher += loecher
 
     if L.rs_gedruckt:
         spuren = 2 if a.vorn_angetrieben else 1
@@ -344,9 +353,19 @@ def baue_fahrzeug(konfig: FahrzeugKonfig, bib: Bibliothek) -> Ergebnis:
         [("vorn", L.x_v, L.y_r, L.y_r2)] if a.vorn_angetrieben else []
     ):
         for sz in (1, -1):
-            k = stab((x_d, y_rs, L.z_a + sz * L.d_diff / 2), (L.x_m, y_ms, L.z_m + sz * L.d_lp / 2), riemen_r)
+            p0 = (x_d, y_rs, L.z_a + sz * L.d_diff / 2)
+            p1 = (L.x_m, y_ms, L.z_m + sz * L.d_lp / 2)
+            if name == "vorn" and sz == 1 and L.sp_h > 0.05:
+                pm = (L.sp_x, L.sp_y, L.sp_z - L.sp_r - L.riemen_t / 2)
+                k = stab(p0, pm, riemen_r) + stab(pm, p1, riemen_r)
+            else:
+                k = stab(p0, p1, riemen_r)
             kauf(f"riemen-{name}-{sz}", f"Riemen {name}", k, "#1b1b1b",
                  ausnahmen={"riemenscheibe", "bulkhead-wange"})
+    if a.vorn_angetrieben:
+        kauf("spannrolle", "Spannrolle (2 Kugellager)",
+             zyl_y(L.sp_x, L.sp_y - L.sp_b / 2, L.sp_y + L.sp_b / 2, L.sp_z, L.sp_r), FARBEN["kauf_hell"],
+             ausnahmen={"spannrollenhalter"})
 
     # Dämpfer
     d = L.daempfer
@@ -355,7 +374,7 @@ def baue_fahrzeug(konfig: FahrzeugKonfig, bib: Bibliothek) -> Ergebnis:
             xs = x_b + sx * L.x_s_off
             k = stab((xs, sy * L.y_s, L.z_ls), (xs, sy * L.y_s, L.z_sh), d.koerper_d / 2)
             kauf(f"daempfer-{i}-{sy}", "Stoßdämpfer", k, "#c9a227",
-                 ausnahmen={"querlenker", "daempferbruecke"})
+                 ausnahmen={"querlenker-a", "querlenker-b", "daempferbruecke"})
 
     # Gestänge (nur Vorschau und Längen für die Stückliste)
     gestaenge: list[tuple[str, float]] = []
@@ -364,7 +383,7 @@ def baue_fahrzeug(konfig: FahrzeugKonfig, bib: Bibliothek) -> Ergebnis:
     for sy in (1, -1):
         for sx in (1, -1):
             oben = (sx * L.x_v, sy * L.y_o, L.z_top_k + 3 * s)
-            turm = (sx * (L.x_v + L.Db / 2 + L.turm_t + 2 * s), sy * (L.Wb / 2 + 3 * s), L.z_sturz)
+            turm = (sx * (L.x_v + L.sturz_x), sy * L.sturz_y, L.z_sturz)
             gestaenge.append(("Sturzstange", abstand(oben, turm)))
             kauf(f"sturz-{sx}-{sy}", "Sturzstange", stab(oben, turm, 1.2 * s), "#566573", pruefen=False)
             aussen_p = (sx * hx, sy * hy, L.z_hebel_kugel)
@@ -458,6 +477,8 @@ def baue_fahrzeug(konfig: FahrzeugKonfig, bib: Bibliothek) -> Ergebnis:
     kennwerte["Bump-Steer"] = f"max. {km.bump_steer_max:.2f}° Vorspuränderung im Federweg"
     if a.vorn_angetrieben:
         kennwerte["Riemen vorn"] = _riemen_text(L, L.z_riemen_v)
+        kennwerte["Spannrolle"] = (f"{L.riemen_v_abweichung:+.1f} mm Überlänge vorn → Rolle ca. {L.sp_h:.1f} mm "
+                                   f"eindrücken (Langloch erlaubt {L.sp_hmax:.1f} mm)")
         hinweise.append(f"Vorderer Riemen läuft mit {L.riemen_v_schraeg:.1f}° Schräglauf zur Mittelwelle")
     hinweise.append("Kinematik ist starr gerechnet (ohne Spiel und Nachgiebigkeit) – Sturz und Vorspur nach dem Aufbau einstellen")
     if profil.status != "kalibriert":
@@ -640,7 +661,8 @@ def _kaufliste(a: Aufgeloest, L: Layout, druck, gestaenge, welle_l, bib: Bibliot
     mengen = {
         "reifen": 4, "felge": 4, "mitnehmer": 4, "radlager": 8, "differential": diffs,
         "daempfer": 4, "motor": 1, "ritzel": 1, "hauptzahnrad": 1, "regler": 1, "servo": 1,
-        "akku": 1, "empfaenger": 1, "mittelwellenlager": 2, "riemenscheibe": diffs,
+        "akku": 1, "empfaenger": 1, "mittelwellenlager": 4 if a.vorn_angetrieben else 2,
+        "riemenscheibe": diffs,
     }
     for rolle, teil in t.items():
         if rolle == "riemen":
@@ -684,7 +706,7 @@ def _kaufliste(a: Aufgeloest, L: Layout, druck, gestaenge, welle_l, bib: Bibliot
         Kaufposition("Normteil", f"Schraube {L.motor.loch_gewinde} × {_normlaenge(L.gt_t + 3)} (Motor)", 2),
         Kaufposition("Normteil", f"Schraube {sch} × {_normlaenge(4 * s + 6 * s)} (Servo)", 4),
         Kaufposition("Normteil", f"Schraube {sch} × {_normlaenge(9 * s)} + Distanzhülse (Dämpfer unten)", 4),
-        Kaufposition("Normteil", f"Schraube {sch} × {_normlaenge(L.Db / 2 - L.x_s_off + 4 * s)} + Distanzhülse "
+        Kaufposition("Normteil", f"Schraube {sch} × {_normlaenge(L.turm_x_ohr0 - L.x_s_off + 4 * s)} + Distanzhülse "
                      "(Dämpfer oben)", 4),
         Kaufposition("Normteil", f"Kugelkopfschraube {sch} (Gestänge)", 18),
         Kaufposition("Kaufteil", f"Servo-Saver passend zum Servo, Kugelkopf in {L.servohebel:.0f} mm Abstand", 1),
@@ -695,6 +717,10 @@ def _kaufliste(a: Aufgeloest, L: Layout, druck, gestaenge, welle_l, bib: Bibliot
     if any(d.id == "karosseriepfosten" for d in druck):
         liste.append(Kaufposition("Normteil", f"Schraube {sch} × {_normlaenge(L.turm_t + 6 * s + 4)} "
                                   "(Karosseriepfosten)", 8))
+    if a.vorn_angetrieben:
+        liste.append(Kaufposition(
+            "Normteil", f"Schraube M{L.mwl.innen:g} × {_normlaenge(L.sp_b + L.sp_t + 2 * s)} + Mutter + "
+            "2 Scheiben (Spannrollenachse; die beiden zusätzlichen Mittelwellenlager sind die Rolle)", 1))
     if any(d.id == "plattenverbinder" for d in druck):
         liste.append(Kaufposition("Normteil", f"Schraube {sch} × {_normlaenge(L.t + 2)} + Mutter "
                                   "(Plattenverbinder)", 4))

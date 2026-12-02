@@ -76,32 +76,45 @@ def bulkhead_bruecke(L: Layout) -> Part:
 
 # --------------------------------------------------------------------- Dämpferbrücke
 def daempferbruecke(L: Layout) -> Part:
-    """Vordere Dämpferbrücke, an der Außenseite der Bulkhead-Wangen verschraubt."""
+    """Vordere Dämpferbrücke: unten an den Bulkhead-Wangen verschraubt, oben unter 45° nach vorn
+    gekröpft. Die Dämpfer hängen an der Rückseite des Auslegers – vor den Achsschenkeln."""
     s = L.s
     x0 = L.x_v + L.Db / 2
     x1 = x0 + L.turm_t
+    xo0, xo1 = L.x_v + L.turm_x_ohr0, L.x_v + L.turm_x_ohr1
+    zk = L.z_kroepfung
+    z_ohr = zk + (xo0 - x0)
+    yu = L.turm_y_unten
     yb = L.y_s + 6 * s
-    turm = quader(x0, x1, -yb, yb, L.z_l + L.r_t + 2 * s, L.z_turm_top)
+    unten = quader(x0, x1, -yu, yu, L.z_l + L.r_t + 2 * s, zk + 0.01)
+    schraeg = Pos(0, yu, 0) * extrude(
+        Polygon((x0, zk), (x1, zk), (xo1, z_ohr), (xo0, z_ohr), align=None).rotate(Axis.X, 90),
+        amount=2 * yu,
+        dir=(0, -1, 0),
+    )
+    ohr = quader(xo0, xo1, -yb, yb, z_ohr - 0.01, L.z_turm_top)
+    turm = unten + schraeg + ohr
     # Freiraum für das Differential (ragt vorn/hinten über die Wangen hinaus)
     turm -= quader(x0 - 1, x1 + 1, -L.w0, L.w0, L.z1, L.z_a + L.r_c + 1 * s)
     # Fenster zur Gewichtsersparnis
-    fz0, fz1 = L.z_bt + 3 * s, L.z_sh - 14 * s
+    fz0, fz1 = L.z_bt + 3 * s, zk - 4 * s
     if fz1 - fz0 > 6 * s:
         turm -= quader(x0 - 1, x1 + 1, -(L.Wb / 2 - 8 * s), L.Wb / 2 - 8 * s, fz0, fz1)
     y_m = (L.w0 + L.Wb / 2) / 2
     for sy in (1, -1):
         turm -= zyl_x(x0 - 1, x1 + 1, sy * y_m, L.z_bt - 6 * s, L.durch_d / 2)  # an die Wangen
-        turm -= zyl_x(x0 - 1, x1 + 1, sy * L.y_s, L.z_sh, _kern(L))  # Dämpfer oben
+        turm -= zyl_x(xo0 - 1, xo1 + 1, sy * L.y_s, L.z_sh, _kern(L))  # Dämpfer oben
         for z_st in L.sturz_loecher:  # Sturzstange, drei Höhen
-            turm -= zyl_x(x0 - 1, x1 + 1, sy * (L.Wb / 2 + 3 * s), z_st, _kern(L))
+            turm -= zyl_x(x0 - 1, x1 + 1, sy * L.sturz_y, z_st, _kern(L))
         for z in L.pfosten_z:
-            turm -= zyl_x(x0 - 1, x1 + 1, sy * L.y_pfosten, z, L.durch_d / 2)
+            turm -= zyl_x(xo0 - 1, xo1 + 1, sy * L.y_pfosten, z, L.durch_d / 2)
     return turm
 
 
 # --------------------------------------------------------------------- Querlenker
 def querlenker(L: Layout) -> Part:
     s, x = L.s, L.x_v
+    xl = x + L.x_s_off - 3.5 * s  # Lasche für den Dämpferfuß (Auge sitzt davor)
     z_u = L.z_l - L.ta / 2
     rohr_l = L.a_rohr - 0.6
     rohr = zyl_x(x - rohr_l / 2, x + rohr_l / 2, L.y_i, L.z_l, L.r_t)
@@ -109,6 +122,8 @@ def querlenker(L: Layout) -> Part:
         Polygon(
             (x - rohr_l / 2, L.y_i),
             (x + rohr_l / 2, L.y_i),
+            (xl + 1.5 * s, L.y_s - 3 * s),
+            (xl + 1.5 * s, L.y_s + 3 * s),
             (x + L.r_t, L.y_o),
             (x - L.r_t, L.y_o),
             align=None,
@@ -117,11 +132,11 @@ def querlenker(L: Layout) -> Part:
         dir=(0, 0, 1),
     )
     auge = zyl_z(x, L.y_o, L.z_l - L.hb, L.z_l + L.hb, L.r_t)
-    lasche = quader(x - 1.5 * s, x + 1.5 * s, L.y_s - 3 * s, L.y_s + 3 * s, L.z_l, L.z_l + 9 * s)
+    lasche = quader(xl - 1.5 * s, xl + 1.5 * s, L.y_s - 3 * s, L.y_s + 3 * s, L.z_l, L.z_l + 9 * s)
     arm = rohr + platte + auge + lasche
     arm -= zyl_x(x - rohr_l, x + rohr_l, L.y_i, L.z_l, _stiftloch(L))
     arm -= zyl_z(x, L.y_o, L.z_l - L.hb - 1, L.z_l + L.hb + 1, _stiftloch(L))
-    arm -= zyl_x(x - 3 * s, x + 3 * s, L.y_s, L.z_ls, _kern(L))
+    arm -= zyl_x(xl - 3 * s, xl + 3 * s, L.y_s, L.z_ls, _kern(L))
     # Gewichtsersparnis
     y_a, y_b = L.y_i + L.r_t + 3 * s, L.y_s - 3 * s - 2 * s
     if y_b - y_a > 4 * s:
@@ -264,6 +279,29 @@ def mittelwellenbock(L: Layout) -> tuple[Part, list[Punkt]]:
     return bock, loecher
 
 
+def spannrollenhalter(L: Layout) -> tuple[Part, list[Punkt]]:
+    """Senkrechte Wange neben dem vorderen Riemen mit Langloch für die Spannrollenachse."""
+    s = L.s
+    x, y0 = L.sp_x, L.sp_y_wand
+    y1 = y0 + L.sp_t
+    xb = max(L.sp_r + 3 * s, 7 * s)
+    z_top = L.sp_z_oben + 3.5 * s
+    wand = quader(x - xb, x + xb, y0, y1, L.z1, z_top)
+    fuss = quader(x - xb - 7 * s, x + xb + 7 * s, y0, y1 + 3 * s, L.z1, L.z1 + 3 * s)
+    halter = wand + fuss
+    # Langloch für die Achse (Schraube mit Mutter), unten bis zur größten Auslenkung
+    r = (L.mwl.innen + L.spiel) / 2
+    z_u, z_o = L.sp_z_unten, L.sp_z_oben
+    halter -= zyl_y(x, y0 - 1, y1 + 1, z_u, r) + zyl_y(x, y0 - 1, y1 + 1, z_o, r)
+    halter -= quader(x - r, x + r, y0 - 1, y1 + 1, z_u, z_o)
+    loecher = []
+    y_m = (y0 + y1 + 3 * s) / 2
+    for xs in (x - xb - 3.5 * s, x + xb + 3.5 * s):
+        halter -= zyl_z(xs, y_m, L.z1 - 1, L.z1 + 4 * s, _kern(L))
+        loecher.append((xs, y_m))
+    return halter, loecher
+
+
 def getriebetraeger(L: Layout) -> tuple[Part, list[Punkt]]:
     s, mo, mwl = L.s, L.motor, L.mwl
     x_lo = L.x_mot - max(10 * s, mo.welle_d / 2 + 8 * s)
@@ -321,9 +359,9 @@ def akkuhalter(L: Layout, x0: float, x1: float) -> tuple[Part, list[Punkt]]:
 
 
 def karosseriepfosten(L: Layout) -> Part:
-    """Pfosten vorn links, an die Außenseite der Dämpferbrücke geschraubt."""
+    """Pfosten vorn links, an die Vorderseite des Dämpferbrücken-Auslegers geschraubt."""
     s = L.s
-    x0 = L.x_v + L.Db / 2 + L.turm_t
+    x0 = L.x_v + L.turm_x_ohr1
     y = L.y_pfosten
     z0 = min(L.pfosten_z) - 5 * s
     p = quader(x0, x0 + 6 * s, y - 3 * s, y + 3 * s, z0, L.karosserie_h)

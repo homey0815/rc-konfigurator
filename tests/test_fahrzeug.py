@@ -85,11 +85,11 @@ def test_dienste_berechnen_und_export(tmp_path):
     assert r["ok"], r
     assert d.mesh(r["schluessel"])
     assert {v["art"] for v in r["vorschau"]} == {"druck", "kauf"}
-    e = d.exportieren({"konfig": {"massstab": "1:16"}, "auswahl": ["querlenker", "felge"],
+    e = d.exportieren({"konfig": {"massstab": "1:16"}, "auswahl": ["querlenker-a", "felge"],
                        "formate": ["3mf", "sammel"], "ziel": str(tmp_path / "aus")})
     assert e["ok"]
     namen = set(e["dateien"])
-    assert {"querlenker_4x.3mf", "felge_4x.3mf", "stueckliste.md", "stueckliste.csv", "projekt.yaml"} <= namen
+    assert {"querlenker-a_2x.3mf", "felge_4x.3mf", "stueckliste.md", "stueckliste.csv", "projekt.yaml"} <= namen
     assert not any(n.startswith("chassisplatte") for n in namen)
 
 
@@ -147,5 +147,5 @@ def test_druckempfehlung_fuer_jedes_teil(bib):
         assert d.empfehlung is not None
     tpu = next(d for d in e.druckteile if d.id == "reifen-tpu")
     assert tpu.empfehlung.material.startswith("TPU")
-    arm = next(d for d in e.druckteile if d.id == "querlenker")
+    arm = next(d for d in e.druckteile if d.id == "querlenker-a")
     assert arm.empfehlung.fuellung == 100
