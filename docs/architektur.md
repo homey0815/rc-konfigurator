@@ -83,7 +83,7 @@ Spannrolle: Durchbiegung h des Trums der Länge c ergibt den Längengewinn
   liegt in der Mitte des Radstands am Boden.
 - **Referenzinstanz:** Fahrwerksteile werden für vorn links gebaut. Die anderen
   Räder entstehen durch Spiegeln an XZ und Drehen um 180°. Daraus folgt, welche
-  Teile identisch sind (z. B. 4 × Querlenker, 2 × Achsschenkel A, 2 × B).
+  Teile identisch sind (z. B. je 2 × Querlenker A/B, 2 × Achsschenkel A, 2 × B).
 - **Druckausrichtung** legt der Generator bzw. Aufbau fest. Der Nutzer muss
   nichts drehen.
 - **Passungen** stehen nie im Code, sie kommen immer aus dem Druckprofil.
