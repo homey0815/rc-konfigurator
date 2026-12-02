@@ -13,6 +13,7 @@ const STANDARD = () => ({
   kaufteile: {},
   felge: { einpresstiefe: 3.0, design: { typ: "speichen", anzahl: 5, breite: 5.0, breite_aussen: 7.0 } },
   reifen: { aussendurchmesser: null, profil: "rillen", rillen: 3 },
+  lenkung: { einschlag: 30, ackermann: 100, servo_weg: 35 },
 });
 
 const z = {
@@ -205,7 +206,7 @@ function zeichneRaeder() {
     s.append(h("div", { class: "zwischentitel" }, "Felge (gedruckt)"),
       zahlFeld("Einpresstiefe", f.einpresstiefe, "3", (x) => (f.einpresstiefe = x ?? 0), "mm", "0.5"),
       h("div", { class: "feld" }, h("label", {}, "Design"),
-        h("div", { class: "segment" }, [["speichen", "Speichen"], ["lochscheibe", "Lochscheibe"], ["vollscheibe", "Voll"]].map(([typ, name]) =>
+        h("div", { class: "segment" }, [["speichen", "Speichen"], ["lochscheibe", "Löcher"], ["vollscheibe", "Voll"]].map(([typ, name]) =>
           h("button", {
             class: d.typ === typ ? "aktiv" : "",
             onclick: () => {
@@ -236,12 +237,32 @@ function zeichneRaeder() {
   }
 }
 
+// ------------------------------------------------------------------ Schritt 5
+function zeichneLenkung() {
+  const s = leeren($("s-lenkung"));
+  const l = z.konfig.lenkung;
+  s.append(
+    zahlFeld("Einschlag", l.einschlag, "30", (x) => (l.einschlag = x ?? 30), "° innen", "1"),
+    zahlFeld("Ackermann", l.ackermann, "100", (x) => (l.ackermann = x ?? 100), "%", "5"),
+    zahlFeld("Servoweg", l.servo_weg, "35", (x) => (l.servo_weg = x ?? 35), "° je Seite", "1"),
+    h("p", { class: "hilfe" },
+      "Ackermann 100 %: das kurveninnere Rad lenkt so viel stärker ein, dass beide Räder um denselben Punkt rollen. ",
+      "Weniger Ackermann lenkt gieriger ein, Drifter fahren oft deutlich darunter."));
+  const k = z.ergebnis?.ok ? z.ergebnis.kennwerte : null;
+  if (k) {
+    s.append(h("div", { class: "lenkwerte" },
+      ["Lenkeinschlag innen / außen", "Ackermann (bei 20°)", "Wendekreis (Durchmesser)", "Servohebel"].map((name) =>
+        k[name] ? h("div", {}, h("small", {}, name), h("b", {}, k[name])) : null)));
+  }
+}
+
 function zeichneSchritte() {
   $("projektname").value = z.konfig.name;
   zeichneGrund();
   zeichneBauweise();
   zeichneKaufteile();
   zeichneRaeder();
+  zeichneLenkung();
 }
 
 // ------------------------------------------------------------------ Berechnen
@@ -271,6 +292,7 @@ async function berechnen() {
   }
   $("lade").classList.remove("an");
   zeichneKaufteile();
+  zeichneLenkung();
   zeichneErgebnis();
 }
 

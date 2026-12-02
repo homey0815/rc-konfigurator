@@ -157,3 +157,8 @@ td input[type=checkbox] { accent-color: var(--akzent); }
 
 .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); background: #23272b; color: #fff; padding: 9px 16px; border-radius: 6px; opacity: 0; transition: all .25s; pointer-events: none; z-index: 10; }
 .toast.an { opacity: 1; transform: translateX(-50%); }
+
+.lenkwerte { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.lenkwerte > div { background: #faf8f5; border: 1px solid var(--linie); border-radius: 6px; padding: 6px 9px; }
+.lenkwerte small { display: block; color: var(--muted); font-size: 11.5px; }
+.lenkwerte b { font-weight: 600; font-size: 13px; }

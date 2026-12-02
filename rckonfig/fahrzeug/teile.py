@@ -7,6 +7,8 @@ Alle Maße kommen aus dem Layout – hier stehen keine Fahrzeugmaße fest im Cod
 
 from __future__ import annotations
 
+import math
+
 from build123d import Axis, Part, Polygon, Pos, extrude, fillet
 
 from ..geo import quader, zyl_x, zyl_y, zyl_z
@@ -53,10 +55,10 @@ def bulkhead_wange(L: Layout) -> tuple[Part, list[Punkt]]:
         wange -= zyl_z(xs, y_m, L.z1 - 1, L.z1 + 8 * s, _kern(L))
         wange -= zyl_z(xs, y_m, L.z_bt - 8 * s, L.z_bt + 1, _kern(L))
         loecher.append((xs, y_m))
-    # Dämpferbrücke (außen) bzw. Spurstange hinten (innen) – beidseitig, damit alle Wangen gleich sind
-    for z_t in (L.z_bt - 6 * s, L.z_spur):
-        wange -= zyl_x(x - dx - 1, x - dx + 6 * s, y_m, z_t, _kern(L))
-        wange -= zyl_x(x + dx - 6 * s, x + dx + 1, y_m, z_t, _kern(L))
+    # Dämpferbrücke – beidseitig gebohrt, damit alle vier Wangen dasselbe Teil sind
+    z_t = L.z_bt - 6 * s
+    wange -= zyl_x(x - dx - 1, x - dx + 6 * s, y_m, z_t, _kern(L))
+    wange -= zyl_x(x + dx - 6 * s, x + dx + 1, y_m, z_t, _kern(L))
     return wange, loecher
 
 
@@ -111,6 +113,7 @@ def querlenker(L: Layout) -> Part:
             align=None,
         ),
         amount=L.ta,
+        dir=(0, 0, 1),
     )
     auge = zyl_z(x, L.y_o, L.z_l - L.hb, L.z_l + L.hb, L.r_t)
     lasche = quader(x - 1.5 * s, x + 1.5 * s, L.y_s - 3 * s, L.y_s + 3 * s, L.z_l, L.z_l + 9 * s)
@@ -128,6 +131,7 @@ def querlenker(L: Layout) -> Part:
                 (x + 2 * s, y_b), (x - 2 * s, y_b), align=None,
             ),
             amount=L.ta + 2,
+            dir=(0, 0, 1),
         )
     return arm
 
@@ -146,12 +150,12 @@ def achsschenkel(L: Layout) -> Part:
     oben = quader(x - kx, x + kx, y_in, L.y_k_out, L.z_ohr_o, L.z_top_k)
     ohr = quader(x - kx, x + kx, L.y_o - L.r_t - 1 * s, y_gabel_aussen, L.z_ohr_u0, L.z_ohr_u0 + L.ohr_t)
     wand = quader(x - kx, x + kx, L.y_o + L.r_t + 0.5 * s, y_gabel_aussen, L.z_ohr_u0, L.z_ohr_o)
-    hebel = quader(x - kx - 12 * s, x - kx + 1, y_in, y_in + 6 * s, L.z_top_k - 4 * s, L.z_top_k)
-    ks = oben + ohr + wand + hebel
+    ks = oben + ohr + wand + lenkhebel(L)
     # Achsschenkelstift (vertikal) und Kugelkopf oben auf derselben Achse
     ks -= zyl_z(x, L.y_o, L.z_ohr_u0 - 1, L.z_ohr_o + 6 * s, _stiftloch(L))
     ks -= zyl_z(x, L.y_o, L.z_top_k - 8 * s, L.z_top_k + 1, _kern(L))
-    ks -= zyl_z(x - kx - 9 * s, y_in + 3 * s, L.z_top_k - 5 * s, L.z_top_k + 1, _kern(L))
+    hx, hy = L.lenkhebel
+    ks -= zyl_z(hx, hy, L.z_lenk_oben - 6 * s, L.z_lenk_oben + 1, _kern(L))
     # Radlager von beiden Seiten, innen Freiraum für das Antriebswellengelenk
     rl = L.rl
     ks -= zyl_y(x, y_in - 1, L.y_k_out + 1, L.z_a, rl.innen / 2 + 0.5 * s)
@@ -160,6 +164,73 @@ def achsschenkel(L: Layout) -> Part:
     ks -= zyl_y(x, L.y_k_in - 0.01, L.y_k_in + rl.breite, L.z_a, (rl.aussen + L.spiel) / 2)
     ks -= zyl_y(x, L.y_k_out - rl.breite, L.y_k_out + 1, L.z_a, (rl.aussen + L.spiel) / 2)
     return ks
+
+
+def lenkhebel(L: Layout) -> Part:
+    """Lenkhebel als Steg vom Achsschenkelstift zum Kugelkopf, auf Höhe des Lenkschiebers.
+
+    Beginnt etwas neben dem Stift, damit der Kugelkopf der Sturzstange frei bleibt;
+    darunter eine Wand bis auf den Achsschenkel, falls der Hebel höher liegt.
+    """
+    s = L.s
+    kx, ky = L.x_v, L.y_o
+    hx, hy = L.lenkhebel
+    dx, dy = hx - kx, hy - ky
+    laenge = math.hypot(dx, dy)
+    ux, uy = dx / laenge, dy / laenge
+    nx, ny = -uy, ux
+    b = 3 * s
+    start = 4.5 * s
+    p0 = (kx + ux * start, ky + uy * start)
+    p1 = (hx + ux * 3 * s, hy + uy * 3 * s)
+    ecken = [
+        (p0[0] + nx * b, p0[1] + ny * b), (p1[0] + nx * b, p1[1] + ny * b),
+        (p1[0] - nx * b, p1[1] - ny * b), (p0[0] - nx * b, p0[1] - ny * b),
+    ]
+    z_unten = min(L.z_lenk_oben - 4 * s, L.z_top_k - 4 * s)
+    return Pos(0, 0, z_unten) * extrude(Polygon(*ecken, align=None), amount=L.z_lenk_oben - z_unten,
+                                        dir=(0, 0, 1))
+
+
+# --------------------------------------------------------------------- Lenkung
+def lenkfuehrung(L: Layout) -> tuple[Part, list[Punkt]]:
+    """Querliegende Führung mit Tunnel für den Lenkschieber, zwei Füße auf der Platte."""
+    s = L.s
+    x = L.lk_x
+    st = L.schieber_t
+    z0 = L.z_s - st / 2 - 0.3 - L.lf_wand
+    z1 = L.z_s + st / 2 + 0.3 + L.lf_wand
+    koerper = quader(x - L.lf_xh, x + L.lf_xh, -L.lf_hb, L.lf_hb, z0, z1)
+    # Beine nur auf der Seite zur Fahrzeugmitte: zur Achse hin ragt das Differential herein
+    bx0, bx1 = L.lf_bein_x0, L.lf_bein_x1
+    for sy in (1, -1):
+        koerper += quader(bx0, bx1, sy * L.lf_bein0, sy * L.lf_hb, L.z1, z0)
+        koerper += quader(bx0 - 3 * s, bx1, sy * L.lf_bein0, sy * L.lf_hb, L.z1, L.z1 + 2.5 * s)  # Fuß
+    tunnel_x = st / 2 + 0.15 + L.spiel / 2
+    tunnel_z = st / 2 + 0.3
+    koerper -= quader(x - tunnel_x, x + tunnel_x, -L.lf_hb - 1, L.lf_hb + 1, L.z_s - tunnel_z, L.z_s + tunnel_z)
+    # Fixierstift (nur hinten benutzt): senkrecht durch Deckel und Schieber in der Mitte
+    koerper -= zyl_z(x, 0, L.z_s, z1 + 1, L.durch_d / 2)
+    loecher = []
+    for sy in (1, -1):
+        ym = sy * (L.lf_bein0 + L.lf_hb) / 2
+        xs = bx0 - 1 * s
+        koerper -= zyl_z(xs, ym, L.z1 - 1, L.z1 + 6 * s, _kern(L))
+        loecher.append((xs, ym))
+    return koerper, loecher
+
+
+def lenkschieber(L: Layout) -> Part:
+    s = L.s
+    x, st = L.lk_x, L.schieber_t
+    y_min = L.y_sl - 3 * s
+    y_max = L.y_B + 3 * s
+    sch = quader(x - st / 2, x + st / 2, y_min, y_max, L.z_s - st / 2, L.z_s + st / 2)
+    # Kugelköpfe: Spurstangen links/rechts, Servostange außen rechts
+    for y in (L.y_B, -L.y_B, L.y_sl):
+        sch -= zyl_z(x, y, L.z_s - st / 2 - 1, L.z_s + st / 2 + 1, _kern(L))
+    sch -= zyl_z(x, 0, L.z_s - st / 2 - 1, L.z_s + st / 2 + 1, L.durch_d / 2)  # Fixierstift hinten
+    return sch
 
 
 # --------------------------------------------------------------------- Antrieb

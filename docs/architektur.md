@@ -22,7 +22,8 @@ Konfiguration ─► Auflösen ─► Layout ─► Druckteile ─► Prüfungen
 | Druckprofile | `profile/` | Passungszugaben, Bauraum, Dichte |
 | Baugruppen | `rckonfig/fahrzeug/baugruppen.py` | erlaubte Bezugsarten (kaufen/drucken/ohne/geplant), Antriebsarten |
 | Konfiguration | `rckonfig/fahrzeug/konfig.py` | speichert nur Abweichungen von der Vorgabe; Auflösung + Verträglichkeitsprüfung |
-| Layout | `rckonfig/fahrzeug/layout.py` | sämtliche Fahrzeuglogik: Lagen, Riemenwahl, Platz für Akku/Servo/Elektronik |
+| Layout | `rckonfig/fahrzeug/layout.py` | sämtliche Fahrzeuglogik: Lagen, Riemenwahl, Platz für Akku/Servo/Elektronik, Höhe der Lenkung über den Riemen |
+| Lenkgeometrie | `rckonfig/fahrzeug/lenkung.py` | Draufsicht-Simulation Schieber → Spurstange → Lenkhebel, Ackermann-Auslegung, Wendekreis |
 | Generatoren | `rckonfig/fahrzeug/teile.py`, `rckonfig/generatoren/` | bauen nur nach Layout-Zahlen, keine festen Fahrzeugmaße |
 | Aufbau | `rckonfig/fahrzeug/aufbau.py` | Instanzen, Druckausrichtung, Kaufteil-Körper, Kollisionen, Stückliste, Kennwerte |
 | Oberfläche | `rckonfig/ui/` | HTTP-Server auf 127.0.0.1, three.js lokal eingebunden |
@@ -30,6 +31,22 @@ Konfiguration ─► Auflösen ─► Layout ─► Druckteile ─► Prüfungen
 **Rollen** verbinden Fahrzeug und Bibliothek. Eine Rolle wie „Radlager“
 verweist auf eine Kategorie wie „lager“. Dieselbe Kategorie kann mehrere Rollen
 haben, etwa auch „Mittelwellenlager“.
+
+## Lenkung
+
+```
+Servo ─ Servo-Saver ─ Servostange ─► Lenkschieber (gleitet quer in der Lenkführung)
+                                        ├─ Spurstange links  ─► Lenkhebel Achsschenkel links
+                                        └─ Spurstange rechts ─► Lenkhebel Achsschenkel rechts
+```
+
+Der Ackermann-Anteil wird über den Winkel der Lenkhebel eingestellt
+(Lenktrapez). `geometrie_fuer_ackermann` sucht diesen Winkel durch Halbieren,
+bis der Soll-Wert bei 20° Innenwinkel erreicht ist. Hinten sitzen dieselben
+Teile. Der Schieber wird dort mit einem Stift fixiert, die Spurstangen stellen
+die Vorspur ein. Die Lenkung liegt in der Höhe über den Riemen bzw. dem
+Differential; die Lenkhebel bekommen dafür einen Steg nach oben, damit die
+Spurstangen waagerecht bleiben.
 
 ## Konventionen
 
@@ -60,8 +77,9 @@ haben, etwa auch „Mittelwellenlager“.
       Akkuhalter, Karosseriepfosten, Felgen, TPU-Reifen
 - [x] Kollisions- und Druckbettprüfung, Stückliste inkl. Normteile, Kennwerte
 - [x] Weboberfläche mit 3D-Vorschau, Teileauswahl, Export, Projekten
-- [ ] Lenkgeometrie: Ackermann, Lenkhebel / Servo-Saver, Lenkeinschlag prüfen
-- [ ] Kinematik: Federweg, Sturzkurve, Dämpferübersetzung
+- [x] Lenkung: Lenkführung + Lenkschieber (vorn lenkend, hinten als Vorspur fixiert),
+      Lenkhebel mit Ackermann-Auslegung, Servohebel-Länge, Einlenk-Kollisionsprüfung
+- [ ] Kinematik: Federweg, Sturzkurve, Bump-Steer, Dämpferübersetzung
 - [ ] Kardanantrieb mit Kegelrad-Differentialen
 - [ ] Gedruckte Differentiale, Dämpfer, Zahnräder
 - [ ] Weitere Klassen: Buggy, Crawler (Starrachsen)

@@ -24,6 +24,7 @@ KOMBINATIONEN = [
     {"massstab": "1:16"},
     {"massstab": "1:16", "antrieb": "allrad_riemen", "bezug": {"reifen": "drucken"}},
     {"massstab": "1:16", "bezug": {"felgen": "kaufen", "riemenscheibe": "kaufen"}},
+    {"lenkung": {"einschlag": 35, "ackermann": 60}},
 ]
 
 
@@ -95,3 +96,18 @@ def test_dienste_berechnen_und_export(tmp_path):
 def test_dienste_melden_fehler_statt_absturz():
     r = Dienste(WURZEL).berechnen({"antrieb": "allrad_kardan"})
     assert r["ok"] is False and r["fehler"]
+
+
+def test_lenkung_kennwerte_und_teile(bib):
+    e = baue_fahrzeug(FahrzeugKonfig(lenkung={"einschlag": 32, "ackermann": 80}), bib)
+    ids = {d.id: d for d in e.druckteile}
+    assert ids["lenkfuehrung"].menge == 2 and ids["lenkschieber"].menge == 2
+    assert e.kennwerte["Lenkeinschlag innen / außen"].startswith("32°")
+    assert e.kennwerte["Ackermann (bei 20°)"] in {"78 %", "79 %", "80 %", "81 %", "82 %"}
+    assert any("Servo-Saver" in p.bezeichnung for p in e.kaufliste)
+    assert any(p.bezeichnung.startswith("Spurstange vorn") for p in e.kaufliste)
+
+
+def test_zu_viel_einschlag_wird_als_anschlag_gemeldet(bib):
+    e = baue_fahrzeug(FahrzeugKonfig(lenkung={"einschlag": 45, "ackermann": 60}), bib)
+    assert any(h.startswith("Kollision beim Einlenken") for h in e.hinweise), e.hinweise

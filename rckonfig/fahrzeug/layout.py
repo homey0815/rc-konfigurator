@@ -13,6 +13,7 @@ import math
 from dataclasses import dataclass, field
 
 from .konfig import Aufgeloest, KonfigFehler
+from .lenkung import auslegen, geometrie_fuer_ackermann
 
 
 def gewinde_d(gewinde: str) -> float:
@@ -142,7 +143,10 @@ def berechne_layout(a: Aufgeloest) -> Layout:
     # Dämpfer
     d = t["daempfer"]
     L.daempfer = d
-    L.y_s = L.y_i + 0.65 * (L.y_o - L.y_i)
+    # Dämpfer unten möglichst weit außen, aber mit Abstand zum (einlenkenden) Achsschenkel
+    L.y_s = min(L.y_i + 0.65 * (L.y_o - L.y_i), L.y_k_koerper - d.koerper_d / 2 - 2 * s - 0.5)
+    if L.y_s < L.y_i + L.r_t + 2 * s:
+        f.append("Dämpfer zu dick für die Querlenkerlänge – schlankere Dämpfer oder breitere Spur wählen")
     L.z_ls = L.z_l + 6 * s
     L.x_s_off = 3.5 * s  # Dämpferachse vor der Querlenkermitte (nach außen)
     L.z_sh = L.z_ls + d.laenge - 0.3 * d.hub
@@ -242,26 +246,57 @@ def berechne_layout(a: Aufgeloest) -> Layout:
     L.plx0 = L.x_h - v.ueberhang_hinten
     L.plx1 = L.x_v + v.ueberhang_vorn
 
-    # Servo: liegend, längs, auf der rechten Seite (−y), vor dem Akku
+    # Lenkung: Lenkführung mit Schieber hinter dem vorderen Bulkhead, gleiche Teile hinten
+    # (dort fixiert, die Spurstangen stellen die Vorspur ein)
+    lo = a.konfig.lenkung
+    L.lf_xh = 4.5 * s  # halbe Tiefe der Lenkführung
+    L.lk_x = L.x_v - L.Db / 2 - 1.5 * s - L.lf_xh
+    L.y_B = L.y_i + 2 * s
+    L.lenk_geo, L.lenk = geometrie_fuer_ackermann(
+        x_k=L.x_v, y_k=L.y_o, x_s=L.lk_x, y_s=L.y_B, radstand=L.radstand,
+        soll_prozent=lo.ackermann, einschlag=lo.einschlag,
+    )
+    L.hinweise += L.lenk.hinweise
+    L.lenkhebel = (L.x_v + L.lenk_geo.arm[0], L.y_o + L.lenk_geo.arm[1])
+    if L.lenk_geo.spurstange < 6 * s:
+        f.append("Spurstangen wären zu kurz – breitere Spur oder schmaleres Differential wählen")
+    L.u_max = L.lenk.weg + 1 * s
+    L.schieber_t = 4 * s  # Querschnitt Schieber (X und Z)
+    L.lf_wand = 2.5 * s
+    L.lf_hb = L.y_B - L.u_max - 3 * s  # halbe Breite des Führungskörpers
+    L.y_sl = -(L.y_B + 5 * s)  # Kugelkopf für die Servostange
+
+    # Servo: liegend, längs, auf der rechten Seite (−y), hinter der Lenkführung
     sv = t["servo"]
     L.servo = sv
     L.post_xh = 3 * s
     L.sv_y0 = -(L.Wp / 2 - 1 * s)
     L.sv_y1 = L.sv_y0 + sv.breite
     L.sv_z0 = L.z1 + 2 * s
-    L.sv_xc = L.x_v - L.Db / 2 - 3 * s - L.post_xh - sv.laschen_lochabstand / 2
+    L.sv_xc = L.lk_x - L.lf_xh - 1.5 * s - L.post_xh - sv.laschen_lochabstand / 2
     L.sv_abtrieb = (L.sv_xc + sv.laenge / 2 - sv.abtrieb_versatz, (L.sv_y0 + L.sv_y1) / 2,
-                    L.sv_z0 + sv.hoehe + 6 * s)
+                    L.sv_z0 + sv.hoehe + 3 * s)
+    servo_rad = math.radians(lo.servo_weg)
+    L.servohebel = max(6 * s, L.lenk.weg / math.sin(servo_rad))
+    platz = L.lk_x - L.schieber_t / 2 - L.sv_abtrieb[0] - 3 * s  # Servostange mindestens 3s lang
+    if L.servohebel > platz:
+        noetig = L.servohebel
+        L.servohebel = max(platz, 4 * s)
+        L.lenk = auslegen(L.lenk_geo, lo.einschlag, max_weg=L.servohebel * math.sin(servo_rad))
+        L.hinweise.append(
+            f"Servohebel bräuchte {noetig:.1f} mm, Platz ist für {L.servohebel:.1f} mm: Einschlag auf "
+            f"{L.lenk.innen:.0f}° begrenzt – größeren Servoweg einstellen, falls das Servo mehr kann"
+        )
 
     # Akku: rechts, vor dem Servo begrenzt, hinten von der Hinterachse
     ak = t["akku"]
     L.akku = ak
     L.ah_t = 5 * s  # Dicke Akkuhalter
-    L.ak_x1 = L.sv_xc - sv.laschen_lochabstand / 2 - L.post_xh - 2 * s - L.ah_t
+    L.ak_x1 = L.sv_xc - sv.laschen_lochabstand / 2 - L.post_xh - 1.5 * s - L.ah_t
     L.ak_x0 = L.ak_x1 - ak.laenge
     L.ak_y0 = -(L.Wp / 2 - 1 * s)
     L.ak_y1 = L.ak_y0 + ak.breite
-    if L.ak_x0 - L.ah_t < L.x_h + L.Db / 2 + 3 * s:
+    if L.ak_x0 - L.ah_t < -L.lk_x + L.lf_xh + 1.5 * s:
         f.append(
             f"Akku ({ak.laenge:.0f} mm) zu lang für den Radstand – kürzeren Akku oder längeren Radstand wählen"
         )
@@ -270,7 +305,7 @@ def berechne_layout(a: Aufgeloest) -> Layout:
 
     # Elektronik links (+y), vor der Mittelwelle
     L.el_x0 = L.x_m + max(L.r_spur, L.bock_xh, L.d_lp / 2 + 2 * s) + 3 * s
-    L.el_x1 = L.x_v - L.Db / 2 - 3 * s
+    L.el_x1 = L.lk_x - L.lf_xh - 2 * s - 3 * s - 3 * s  # vor Bein + Fuß der Lenkführung
     L.el_y0 = (L.y_pmax if a.vorn_angetrieben else max(L.ak_y1, 0)) + 2 * s
     L.el_ymax = L.Wp / 2 + 10 * s
 
@@ -278,7 +313,35 @@ def berechne_layout(a: Aufgeloest) -> Layout:
     L.y_pfosten = L.Wb / 2 - 4 * s
     L.pfosten_z = (L.z_sh - 8 * s, L.z_sh - 2 * s)
     L.karosserie_h = v.karosserie_hoehe
-    L.z_spur = L.z_top_k + 2 * s
+
+    # Höhe der Lenkung: über den Riemen hinweg (gleiche Teile vorn und hinten)
+    rm_halb = L.riemen.breite / 2
+    riemen = [((L.x_h, L.z_a + L.d_diff / 2, L.y_r), (L.x_m, L.z_m + L.d_lp / 2, L.y_r))]
+    if a.vorn_angetrieben:
+        riemen.append(((L.x_m, L.z_m + L.d_lp / 2, L.y_r2), (L.x_v, L.z_a + L.d_diff / 2, L.y_r)))
+    L.z_s = L.z_top_k + 2 * s
+    y_riemen_max = -1e9
+    for x in (L.lk_x, -L.lk_x):
+        for (x1, z1, y1), (x2, z2, y2) in riemen:
+            if min(x1, x2) - 5 <= x <= max(x1, x2) + 5:
+                t_ = (x - x1) / (x2 - x1)
+                z_oben = z1 + t_ * (z2 - z1)
+                L.z_s = max(L.z_s, z_oben + 1.5 * s + L.lf_wand + 0.3 + L.schieber_t / 2)
+                y_riemen_max = max(y_riemen_max, y1 + t_ * (y2 - y1) + rm_halb)
+    # Differential ragt über die Bulkhead-Wangen hinaus: Lenkführung darüber hinweg
+    if L.lk_x + L.lf_xh > L.x_v - L.r_c - 0.5 * s:
+        L.z_s = max(L.z_s, L.z_a + L.r_c + 1.5 * s + L.lf_wand + 0.3 + L.schieber_t / 2)
+    L.lf_bein_x1 = min(L.lk_x, L.x_v - L.r_c - 0.5 * s)  # Beine enden vor dem Diff
+    L.lf_bein_x0 = L.lk_x - L.lf_xh - 2 * s  # Beine stehen etwas zur Mitte hin über
+    if L.lf_bein_x1 - L.lf_bein_x0 < 3 * s:
+        f.append("Lenkung: zwischen Servo und Differential ist zu wenig Platz für die Lenkführung")
+    L.lf_bein0 = L.lf_hb - 5 * s  # Innenkante der Füße der Lenkführung
+    if L.lf_bein0 < y_riemen_max + 1.5 * s or L.lf_bein0 < 2 * s:
+        f.append(
+            "Lenkung: neben dem Riemen ist kein Platz für die Füße der Lenkführung – "
+            "breitere Spur oder weniger Lenkeinschlag wählen"
+        )
+    L.z_lenk_oben = L.z_s + L.schieber_t / 2  # Oberkante Schieber = Oberkante Lenkhebel
 
     if f:
         raise KonfigFehler(f)

@@ -42,6 +42,7 @@ BAUGRUPPEN: tuple[Baugruppe, ...] = (
     Baugruppe("querlenker", "Querlenker", "Fahrwerk", ("drucken",), "drucken"),
     Baugruppe("achsschenkel", "Achsschenkel", "Fahrwerk", ("drucken",), "drucken"),
     Baugruppe("daempferbruecken", "Dämpferbrücken", "Fahrwerk", ("drucken",), "drucken"),
+    Baugruppe("lenkung", "Lenkführung und Lenkschieber", "Fahrwerk", ("drucken",), "drucken"),
     Baugruppe("getriebe", "Getriebeträger und Mittelwellenbock", "Antrieb", ("drucken",), "drucken"),
     Baugruppe("halter", "Servo- und Akkuhalter", "Chassis", ("drucken",), "drucken"),
 )

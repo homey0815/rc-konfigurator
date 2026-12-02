@@ -39,6 +39,13 @@ class ReifenOptionen(BaseModel):
     rillen: int = Field(3, ge=0, le=8)
 
 
+class LenkungsOptionen(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    einschlag: float = Field(30.0, ge=10, le=45, description="° Soll-Einschlag des kurveninneren Rads")
+    ackermann: float = Field(100.0, ge=0, le=150, description="% Ackermann-Anteil bei 20° Einschlag")
+    servo_weg: float = Field(35.0, ge=15, le=60, description="° Servoausschlag je Seite")
+
+
 class FahrzeugKonfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -53,6 +60,7 @@ class FahrzeugKonfig(BaseModel):
     kaufteile: dict[str, str] = Field(default_factory=dict)
     felge: FelgenOptionen = Field(default_factory=FelgenOptionen)
     reifen: ReifenOptionen = Field(default_factory=ReifenOptionen)
+    lenkung: LenkungsOptionen = Field(default_factory=LenkungsOptionen)
 
 
 def benoetigte_rollen(antrieb: str, bezug: dict[str, str]) -> list[str]:

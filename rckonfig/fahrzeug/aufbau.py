@@ -34,6 +34,7 @@ FARBEN = {
     "felgen": "#e5e7e9",
     "reifen": "#2c2c2c",
     "riemenscheibe": "#f4d03f",
+    "lenkung": "#1f9e89",
     "kauf": "#7f8c8d",
     "kauf_dunkel": "#3d4448",
     "kauf_hell": "#aab7b8",
@@ -190,6 +191,14 @@ def baue_fahrzeug(konfig: FahrzeugKonfig, bib: Bibliothek) -> Ergebnis:
     neu("akkuhalter", "Akkuhalter", "halter", h1, [h1, h2])
     plattenloecher += l1 + l2
 
+    # ---------------------------------------------------------- Lenkung
+    fuehrung, loecher = T.lenkfuehrung(L)
+    neu("lenkfuehrung", "Lenkführung (vorn lenkend, hinten fixiert)", "lenkung", fuehrung,
+        [fuehrung, drehen_z180(fuehrung)])
+    plattenloecher += [(x, y) for x, y in loecher] + [(-x, -y) for x, y in loecher]
+    schieber = T.lenkschieber(L)
+    neu("lenkschieber", "Lenkschieber", "lenkung", schieber, [schieber, drehen_z180(schieber)])
+
     if a.bezug["karosseriehalter"] == "drucken":
         if L.karosserie_h > L.z_turm_top + 5 * s:
             kp = T.karosseriepfosten(L)
@@ -340,24 +349,31 @@ def baue_fahrzeug(konfig: FahrzeugKonfig, bib: Bibliothek) -> Ergebnis:
         for sy in (1, -1):
             xs = x_b + sx * L.x_s_off
             k = stab((xs, sy * L.y_s, L.z_ls), (xs, sy * L.y_s, L.z_sh), d.koerper_d / 2)
-            kauf(f"daempfer-{i}-{sy}", "Stoßdämpfer", k, "#c9a227", pruefen=False)
+            kauf(f"daempfer-{i}-{sy}", "Stoßdämpfer", k, "#c9a227",
+                 ausnahmen={"querlenker", "daempferbruecke"})
 
     # Gestänge (nur Vorschau und Längen für die Stückliste)
     gestaenge: list[tuple[str, float]] = []
-    lenkhebel = (L.x_v - L.k_x - 9 * s, L.y_k_koerper + 3 * s, L.z_top_k + 2 * s)
+    z_kugel = L.z_lenk_oben + 3 * s
+    hx, hy = L.lenkhebel
     for sy in (1, -1):
         for sx in (1, -1):
             oben = (sx * L.x_v, sy * L.y_o, L.z_top_k + 3 * s)
             turm = (sx * (L.x_v + L.Db / 2 + L.turm_t + 2 * s), sy * (L.Wb / 2 + 3 * s), L.z_sturz)
             gestaenge.append(("Sturzstange", abstand(oben, turm)))
             kauf(f"sturz-{sx}-{sy}", "Sturzstange", stab(oben, turm, 1.2 * s), "#566573", pruefen=False)
-        p_hebel = (lenkhebel[0], sy * lenkhebel[1], lenkhebel[2])
-        gestaenge.append(("Lenkstange", abstand(L.sv_abtrieb, p_hebel)))
-        kauf(f"lenk-{sy}", "Lenkstange", stab(L.sv_abtrieb, p_hebel, 1.2 * s), "#566573", pruefen=False)
-        p_h = (-lenkhebel[0], sy * lenkhebel[1], lenkhebel[2])
-        p_fest = (L.x_h + L.Db / 2 + 3 * s, sy * (L.w0 + L.Wb / 2) / 2, L.z_spur)
-        gestaenge.append(("Spurstange hinten", abstand(p_h, p_fest)))
-        kauf(f"spur-{sy}", "Spurstange hinten", stab(p_h, p_fest, 1.2 * s), "#566573", pruefen=False)
+            aussen_p = (sx * hx, sy * hy, z_kugel)
+            innen_p = (sx * L.lk_x, sy * L.y_B, z_kugel)
+            name = "Spurstange vorn" if sx > 0 else "Spurstange hinten"
+            gestaenge.append((name, abstand(aussen_p, innen_p)))
+            kauf(f"spur-{sx}-{sy}", name, stab(aussen_p, innen_p, 1.2 * s), "#566573", pruefen=False)
+    ax_, ay_, az_ = L.sv_abtrieb
+    spitze = (ax_ + L.servohebel, ay_, az_)
+    kauf("servosaver", "Servo-Saver", stab((ax_, ay_, az_), spitze, 2 * s) + zyl_z(ax_, ay_, az_ - 3 * s, az_ + 1.5 * s, 4 * s),
+         "#e5e7e9", pruefen=False)
+    schieber_kugel = (L.lk_x, L.y_sl, z_kugel)
+    gestaenge.append(("Servostange", abstand(spitze, schieber_kugel)))
+    kauf("servostange", "Servostange", stab(spitze, schieber_kugel, 1.2 * s), "#566573", pruefen=False)
 
     # Gekaufte Räder
     if a.bezug["reifen"] == "kaufen":
@@ -382,6 +398,7 @@ def baue_fahrzeug(konfig: FahrzeugKonfig, bib: Bibliothek) -> Ergebnis:
                                             FARBEN.get(dteil.baugruppe, "#d9822b"), k))
 
     hinweise += _kollisionen(druck, pruefkoerper)
+    hinweise += _einlenken(L, druck, [k for n, k, _ in pruefkoerper if n == "Stoßdämpfer"])
 
     # ---------------------------------------------------------- Stückliste
     kaufliste = _kaufliste(a, L, druck, gestaenge, welle_l, bib, len(plattenloecher))
@@ -410,10 +427,16 @@ def baue_fahrzeug(konfig: FahrzeugKonfig, bib: Bibliothek) -> Ergebnis:
         f"(davon Druck {gewicht_druck:.0f} g)",
         "Druckteile": f"{sum(dt.menge for dt in druck)} Stück, {len(druck)} verschiedene",
     }
+    lk = L.lenk
+    kennwerte["Lenkeinschlag innen / außen"] = f"{lk.innen:.0f}° / {lk.aussen:.0f}°"
+    kennwerte["Ackermann (bei 20°)"] = f"{lk.ackermann:.0f} %"
+    kennwerte["Wendekreis (Durchmesser)"] = f"ca. {lk.wendekreis:.2f} m"
+    kennwerte["Servohebel"] = f"Kugelkopf {L.servohebel:.1f} mm von der Servoachse"
+    kennwerte["Lenkschieberweg"] = f"± {lk.weg:.1f} mm"
     if a.vorn_angetrieben:
         kennwerte["Riemen vorn"] = _riemen_text(L, L.z_riemen_v)
         hinweise.append(f"Vorderer Riemen läuft mit {L.riemen_v_schraeg:.1f}° Schräglauf zur Mittelwelle")
-    hinweise.append("Lenkgeometrie (Ackermann) und Federwege sind noch nicht berechnet – vor dem Druck prüfen")
+    hinweise.append("Federwege, Sturzkurve und Bump-Steer sind noch nicht berechnet – vor dem Druck prüfen")
     if profil.status != "kalibriert":
         hinweise.append(f"Druckprofil '{profil.id}' ist noch nicht kalibriert – Passungen sind Startwerte")
 
@@ -481,6 +504,48 @@ def _kollisionen(druck: list[Druckteil], pruef: list[tuple[str, Part, set[str]]]
     return meldungen
 
 
+def _einlenken(L: Layout, druck: list[Druckteil], daempfer: list[Part]) -> list[str]:
+    """Rad + Achsschenkel vorn links um den Achsschenkelstift drehen und Anschläge suchen."""
+    s = L.s
+    ks = next(d for d in druck if d.id == "achsschenkel-a").instanzen[0]
+    rad = zyl_z(0, 0, 0, L.radbreite, L.R) - zyl_z(0, 0, -1, L.radbreite + 1, L.sitz_d / 2 - 2 * s)
+    rad = _rad_lage(L, L.x_v, True, 0) * rad
+    koerper = ks + rad
+    hindernisse: list[tuple[str, Part]] = []
+    for d in druck:
+        if d.id in ("achsschenkel-a", "achsschenkel-b", "felge", "reifen-tpu"):
+            continue
+        for inst in d.instanzen:
+            if inst.bounding_box().min.X > 0:  # nur Teile der Vorderachse
+                hindernisse.append((d.name, inst))
+    hindernisse += [("Stoßdämpfer", k) for k in daempfer if k.bounding_box().min.X > 0]
+    achse = Axis((L.x_v, L.y_o, 0), (0, 0, 1))
+    meldungen = []
+    for richtung, ziel, name in ((1, L.lenk.innen, "kurveninnen"), (-1, L.lenk.aussen, "kurvenaußen")):
+        winkel = 2.5
+        while winkel <= ziel + 0.01:
+            gedreht = koerper.rotate(achse, richtung * winkel)
+            bb = gedreht.bounding_box()
+            treffer = None
+            for hname, h in hindernisse:
+                if not _bb_ueberlappt(bb, h.bounding_box()):
+                    continue
+                try:
+                    if (gedreht & h).volume > 2.0:
+                        treffer = hname
+                        break
+                except Exception:
+                    continue
+            if treffer:
+                meldungen.append(
+                    f"Kollision beim Einlenken ({name}): Rad/Achsschenkel stößt ab ca. {winkel:.0f}° "
+                    f"an {treffer} – Einschlag begrenzen oder Spur vergrößern"
+                )
+                break
+            winkel += 2.5
+    return meldungen
+
+
 def _kaufliste(a: Aufgeloest, L: Layout, druck, gestaenge, welle_l, bib: Bibliothek,
                loecher_platte: int) -> list[Kaufposition]:
     t = a.teile
@@ -535,7 +600,9 @@ def _kaufliste(a: Aufgeloest, L: Layout, druck, gestaenge, welle_l, bib: Bibliot
         Kaufposition("Normteil", f"Schraube {sch} × {_normlaenge(9 * s)} + Distanzhülse (Dämpfer unten)", 4),
         Kaufposition("Normteil", f"Schraube {sch} × {_normlaenge(L.Db / 2 - L.x_s_off + 4 * s)} + Distanzhülse "
                      "(Dämpfer oben)", 4),
-        Kaufposition("Normteil", f"Kugelkopfschraube {sch} (Gestänge)", 16),
+        Kaufposition("Normteil", f"Kugelkopfschraube {sch} (Gestänge)", 18),
+        Kaufposition("Kaufteil", f"Servo-Saver passend zum Servo, Kugelkopf in {L.servohebel:.0f} mm Abstand", 1),
+        Kaufposition("Normteil", f"Stift Ø{L.schraube_d:g} oder Schraube {sch} (fixiert den hinteren Lenkschieber)", 1),
         Kaufposition("Normteil", f"Madenschraube {sch} (Riemenscheibe)", 1),
         Kaufposition("Normteil", "Klettband 20 mm (Akku)", 1),
     ]
@@ -545,7 +612,7 @@ def _kaufliste(a: Aufgeloest, L: Layout, druck, gestaenge, welle_l, bib: Bibliot
     if any(d.id == "plattenverbinder" for d in druck):
         liste.append(Kaufposition("Normteil", f"Schraube {sch} × {_normlaenge(L.t + 2)} + Mutter "
                                   "(Plattenverbinder)", 4))
-    for name in ("Sturzstange", "Lenkstange", "Spurstange hinten"):
+    for name in ("Sturzstange", "Spurstange vorn", "Spurstange hinten", "Servostange"):
         laengen = sorted(round(l) for n, l in gestaenge if n == name)
         for laenge in sorted(set(laengen)):
             liste.append(Kaufposition(

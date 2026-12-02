@@ -37,6 +37,10 @@ in 3D.
    einem Haken siehst du auch die anderen. Riemenlängen und Antriebswellen
    wählt das Programm selbst passend aus.
 4. **Räder:** Felgendesign und Einpresstiefe, Reifenprofil.
+5. **Lenkung:** Soll-Einschlag, Ackermann-Anteil und Servoweg. Das Programm
+   legt den Winkel der Lenkhebel so aus, dass der gewünschte Ackermann-Wert
+   herauskommt, und berechnet die Länge des Servohebels (Servo-Saver). Es
+   prüft, ob Rad und Achsschenkel beim vollen Einschlag irgendwo anstoßen.
 
 Unten findest du vier Reiter:
 
@@ -67,21 +71,39 @@ Datei.
   geteilt und bekommen einen Verbinder.
 - Riemen: Aus den lieferbaren Längen wird eine passende gewählt, und die
   Mittelwelle wird danach platziert.
+- Lenkung: Ackermann, Einschlag innen und außen, Wendekreis, Servohebel. Dazu
+  wird Rad und Achsschenkel schrittweise eingelenkt und gegen Querlenker,
+  Dämpfer, Bulkhead und Lenkführung geprüft.
 
-## Ehrlicher Stand (0.2)
+### So funktioniert die Lenkung
+
+Ein Lenkschieber gleitet quer in einer gedruckten Lenkführung hinter dem
+vorderen Bulkhead. Das Servo schiebt ihn über Servo-Saver und Servostange. Vom
+Schieber gehen die Spurstangen zu den Lenkhebeln an den Achsschenkeln. Wie
+stark das kurveninnere Rad mehr einlenkt (Ackermann), bestimmt der Winkel der
+Lenkhebel.
+
+Hinten sitzt dieselbe Führung mit demselben Schieber. Dort wird der Schieber
+mit einem Stift durch das mittlere Loch festgesetzt, und die Spurstangen
+stellen die Vorspur ein. So gibt es nur zwei verschiedene Lenkteile. Führung
+und Lenkhebel liegen so hoch, dass die Riemen darunter durchlaufen.
+
+## Ehrlicher Stand (0.3)
 
 - **Alle Maße in der Bibliothek sind generische Richtwerte.** Sie sind keine
   Herstellerangaben. Bevor du druckst, miss deine echten Teile nach und lege sie
   als eigene Einträge an, siehe [CONTRIBUTING.md](CONTRIBUTING.md). Für 1:16
   sind die Werte nur grob abgeleitet.
 - **Die Geometrie ist ein erster, schlüssiger Entwurf und nicht fahrerprobt.**
-  Lenkgeometrie (Ackermann), Federwege, Sturz und Festigkeit sind noch nicht
-  berechnet. Das Programm weist bei jedem Fahrzeug darauf hin.
+  Die Lenkung wird in der Draufsicht berechnet. Federwege, Sturzkurve,
+  Bump-Steer und Festigkeit sind noch nicht berechnet. Das Programm weist bei
+  jedem Fahrzeug darauf hin.
 - **Das Druckprofil ist unkalibriert, bis du den Toleranztest gemacht hast**
   (`konsole.bat` → Toleranztest).
-- **Noch nicht gebaut:** Kardanantrieb, gedruckte Differentiale und Dämpfer,
-  Lenkhebel bzw. Servo-Saver. Sie sind in der Oberfläche als „in Planung“
-  sichtbar.
+- **Noch nicht gebaut:** Kardanantrieb sowie gedruckte Differentiale und
+  Dämpfer. Sie sind in der Oberfläche als „in Planung“ sichtbar. Den Servo-Saver
+  kaufst du. Das Programm sagt dir, in welchem Abstand der Kugelkopf sitzen
+  muss.
 
 ## Ohne Oberfläche (Kommandozeile)
 
