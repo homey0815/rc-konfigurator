@@ -1,0 +1,19 @@
+id: hobbywing-quicrun-3650-sd-g2-10-5t
+name: Hobbywing QuicRun 3650 SD G2, 10,5 T (sensored)
+hersteller: Hobbywing
+massstab:
+- '1:10'
+quelle: datenblatt
+typ: brushless
+durchmesser: 36.0
+laenge: 52.8
+welle_d: 3.175
+welle_laenge: 15.0
+lochabstand: 25.0
+loch_gewinde: M3
+kv: 3600.0
+gewicht: 186
+geschaetzt:
+- lochabstand
+notiz: 'Datenblatt: Ø36 × 52,8 mm, Welle 3,17 mm / 15 mm frei, M3 mit max. 5 mm Einschraubtiefe. Der Lochkreis
+  steht nicht im Datenblatt; 25 mm ist das 540er-Standardmaß – am Motor nachmessen.'

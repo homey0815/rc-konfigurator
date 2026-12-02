@@ -67,6 +67,7 @@ class Kaufposition:
     teil_id: str | None = None
     quelle: str | None = None
     hinweis: str = ""
+    link: str | None = None
 
 
 @dataclass
@@ -623,6 +624,12 @@ def _einlenken(L: Layout, druck: list[Druckteil], daempfer: list[Part]) -> list[
     return meldungen
 
 
+def _geschaetzt_text(teil) -> str:
+    if not teil.geschaetzt:
+        return ""
+    return "geschätzt, bitte nachmessen: " + ", ".join(teil.geschaetzt)
+
+
 def _kaufliste(a: Aufgeloest, L: Layout, druck, gestaenge, welle_l, bib: Bibliothek,
                loecher_platte: int) -> list[Kaufposition]:
     t = a.teile
@@ -639,13 +646,14 @@ def _kaufliste(a: Aufgeloest, L: Layout, druck, gestaenge, welle_l, bib: Bibliot
         if rolle == "riemen":
             continue
         liste.append(Kaufposition("Kaufteil", f"{ROLLEN_NAMEN[rolle]}: {teil.name}", mengen.get(rolle, 1),
-                                  teil.id, teil.quelle))
+                                  teil.id, teil.quelle, _geschaetzt_text(teil), teil.link))
     dl = a.diff_lager
-    liste.append(Kaufposition("Kaufteil", f"Diff-Lager: {dl.name}", 2 * diffs, dl.id, dl.quelle))
+    liste.append(Kaufposition("Kaufteil", f"Diff-Lager: {dl.name}", 2 * diffs, dl.id, dl.quelle,
+                              _geschaetzt_text(dl), dl.link))
     for name, z in [("hinten", L.z_riemen_h)] + ([("vorn", L.z_riemen_v)] if a.vorn_angetrieben else []):
         if z:
             liste.append(Kaufposition("Kaufteil", f"Zahnriemen {name}: {_riemen_text(L, z)}", 1,
-                                      L.riemen.id, L.riemen.quelle))
+                                      L.riemen.id, L.riemen.quelle, link=L.riemen.link))
 
     # Antriebswellen nach benötigter Länge
     noetig = L.y_k_in - L.diff.breite / 2
@@ -655,7 +663,8 @@ def _kaufliste(a: Aufgeloest, L: Layout, druck, gestaenge, welle_l, bib: Bibliot
         hinweis = ""
         if abs(w.laenge - noetig) > w.ausgleich:
             hinweis = f"benötigt {noetig:.1f} mm – keine passende Länge in der Bibliothek"
-        liste.append(Kaufposition("Kaufteil", f"Antriebswelle: {w.name}", 2 * diffs, w.id, w.quelle, hinweis))
+        liste.append(Kaufposition("Kaufteil", f"Antriebswelle: {w.name}", 2 * diffs, w.id, w.quelle,
+                                  hinweis or _geschaetzt_text(w), w.link))
     else:
         liste.append(Kaufposition("Kaufteil", f"Antriebswelle, Einbaulänge {noetig:.1f} mm", 2 * diffs,
                                   hinweis="keine Antriebswelle für diesen Maßstab in der Bibliothek"))

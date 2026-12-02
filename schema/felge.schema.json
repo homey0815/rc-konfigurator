@@ -89,6 +89,28 @@
       "description": "g",
       "title": "Gewicht"
     },
+    "link": {
+      "anyOf": [
+        {
+          "pattern": "^https?://",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Hersteller- oder Händlerseite",
+      "title": "Link"
+    },
+    "geschaetzt": {
+      "description": "Felder, die nicht aus dem Datenblatt stammen (z. B. ['laschen_hoehe'])",
+      "items": {
+        "type": "string"
+      },
+      "title": "Geschaetzt",
+      "type": "array"
+    },
     "notiz": {
       "anyOf": [
         {

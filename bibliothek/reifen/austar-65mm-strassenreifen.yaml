@@ -1,0 +1,20 @@
+id: austar-65mm-strassenreifen
+name: Austar 65 mm Straßenreifen 26 mm (vormontiert, Satz 4)
+hersteller: Austar
+artikelnummer: AX-8008
+massstab:
+- '1:10'
+quelle: datenblatt
+link: https://www.racer.lt/item/austar-65mm-road-tire-4pcs-8008.html
+befestigung: kleben
+einlage: Schaum
+aussendurchmesser: 65.0
+breite: 26.0
+innendurchmesser: 52.0
+gewicht: 24
+geschaetzt:
+- innendurchmesser
+- gewicht
+- einlage
+notiz: Vormontiert auf 12-mm-Sechskantfelge; Datenblatt nennt 36 g pro Rad komplett. Felge separat als
+  austar-65mm-felge geführt.

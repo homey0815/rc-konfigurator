@@ -1,0 +1,19 @@
+id: tamiya-42353-trf-super-short-big-bore
+name: Tamiya TRF Super Short Big Bore Dämpfer (4 Stk.)
+hersteller: Tamiya
+artikelnummer: '42353'
+massstab:
+- '1:10'
+quelle: gemessen
+link: https://www.tamiya.com/english/products/42353/index.htm
+laenge: 55.0
+hub: 14.0
+koerper_d: 16.0
+auge_bohrung: 3.0
+gewicht: 12
+geschaetzt:
+- hub
+- koerper_d
+- gewicht
+notiz: 'Tamiya: 6,5 mm kürzer als TRF Special Damper (61,5 mm) → ca. 55 mm Augenabstand. Braucht 5,8-mm-Kugelköpfe
+  (Tamiya 42344).'

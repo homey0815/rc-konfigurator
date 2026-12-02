@@ -1,0 +1,17 @@
+id: tamiya-42102-trf-special
+name: Tamiya TRF Special Dämpfer (4 Stk.)
+hersteller: Tamiya
+artikelnummer: '42102'
+massstab:
+- '1:10'
+quelle: gemessen
+laenge: 61.5
+hub: 18.0
+koerper_d: 16.0
+auge_bohrung: 3.0
+gewicht: 12
+geschaetzt:
+- hub
+- koerper_d
+- gewicht
+notiz: Augenabstand 61,5 mm (Tamiya-Referenzlänge, von Nutzern bestätigt).

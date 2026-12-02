@@ -1,0 +1,21 @@
+id: hitec-hs-645mg
+name: Hitec HS-645MG (Standardservo, Metallgetriebe)
+hersteller: Hitec
+artikelnummer: HS-645MG
+massstab:
+- '1:10'
+quelle: datenblatt
+link: https://media.digikey.com/pdf/Data%20Sheets/Hi-Tech/HS-645MG.pdf
+laenge: 40.6
+breite: 19.8
+hoehe: 37.8
+laschen_lochabstand: 49.5
+laschen_hoehe: 26.5
+abtrieb_versatz: 10.0
+gewicht: 55.2
+geschaetzt:
+- laschen_lochabstand
+- laschen_hoehe
+- abtrieb_versatz
+notiz: 'Gehäusemaße und Gewicht aus dem Hitec-Datenblatt. Laschenmaße: typischer Standardservo-Wert (49,5
+  mm Lochabstand) – vor dem Druck nachmessen.'

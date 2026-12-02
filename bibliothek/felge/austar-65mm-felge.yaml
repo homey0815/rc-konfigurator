@@ -1,0 +1,18 @@
+id: austar-65mm-felge
+name: Austar Felge zu 65-mm-Straßenreifen
+hersteller: Austar
+artikelnummer: AX-8008
+massstab:
+- '1:10'
+quelle: datenblatt
+link: https://www.racer.lt/item/austar-65mm-road-tire-4pcs-8008.html
+sitz_durchmesser: 52.0
+breite: 26.0
+einpresstiefe: 3.0
+mitnehmer_sw: 12.0
+gewicht: 12
+geschaetzt:
+- sitz_durchmesser
+- einpresstiefe
+- gewicht
+notiz: 'Datenblatt: 12-mm-Sechskant, Bohrung 6 mm (Achse M4 mit Mutter). Einpresstiefe nachmessen.'

@@ -1,0 +1,13 @@
+id: gensace-5000-2s-50c-hardcase
+name: Gens ace 5000 mAh 2S 50C Hardcase
+hersteller: Gens ace
+massstab:
+- '1:10'
+quelle: datenblatt
+laenge: 138.0
+breite: 47.0
+hoehe: 25.0
+zellen: 2
+kapazitaet: 5000.0
+gewicht: 275.5
+notiz: Standard-Hardcase. Herstellertoleranz ±5 mm in der Länge – Schacht mit Luft auslegen.

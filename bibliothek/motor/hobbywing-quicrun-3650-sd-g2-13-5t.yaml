@@ -1,0 +1,22 @@
+id: hobbywing-quicrun-3650-sd-g2-13-5t
+name: Hobbywing QuicRun 3650 SD G2, 13,5 T (sensored)
+hersteller: Hobbywing
+artikelnummer: '30404310'
+massstab:
+- '1:10'
+quelle: datenblatt
+typ: brushless
+durchmesser: 36.0
+laenge: 52.8
+welle_d: 3.175
+welle_laenge: 15.0
+lochabstand: 25.0
+loch_gewinde: M3
+kv: 2800.0
+gewicht: 186
+geschaetzt:
+- lochabstand
+- kv
+- gewicht
+notiz: 'Gehäuse wie 10,5 T laut Datenblatt. KV und Gewicht der 13,5-T-Wicklung nicht verifiziert (Vorgänger:
+  2700 KV), Lochkreis 540er-Standard angenommen.'

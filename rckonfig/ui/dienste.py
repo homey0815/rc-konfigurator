@@ -93,7 +93,8 @@ class Dienste:
             "kaufteile": {
                 kat: [
                     {"id": t.id, "name": t.name, "massstab": t.massstab, "quelle": t.quelle,
-                     "hersteller": t.hersteller, "notiz": t.notiz, "info": kurzinfo(t)}
+                     "hersteller": t.hersteller, "notiz": t.notiz, "info": kurzinfo(t),
+                     "link": t.link, "geschaetzt": t.geschaetzt}
                     for t in teile.values()
                 ]
                 for kat, teile in bib.teile.items()
@@ -213,7 +214,8 @@ class Dienste:
         md += ["", "## Kaufteile", "", "| Teil | Menge | Quelle | Hinweis |", "|---|---|---|---|"]
         for p in e.kaufliste:
             if p.gruppe == "Kaufteil":
-                md.append(f"| {p.bezeichnung} | {p.menge} | {p.quelle or ''} | {p.hinweis} |")
+                name = f"[{p.bezeichnung}]({p.link})" if p.link else p.bezeichnung
+                md.append(f"| {name} | {p.menge} | {p.quelle or ''} | {p.hinweis} |")
         md += ["", "## Normteile", "", "| Teil | Menge |", "|---|---|"]
         for p in e.kaufliste:
             if p.gruppe == "Normteil":
@@ -224,12 +226,12 @@ class Dienste:
 
         puffer = io.StringIO()
         w = csv.writer(puffer, delimiter=";")
-        w.writerow(["Art", "Bezeichnung", "Menge", "Bibliotheks-ID", "Quelle", "Hinweis"])
+        w.writerow(["Art", "Bezeichnung", "Menge", "Bibliotheks-ID", "Quelle", "Hinweis", "Link"])
         for d in teile:
             emp = d.empfehlung
             w.writerow(["Druckteil", d.name, d.menge, d.id, emp.kurz() if emp else "", emp.hinweis if emp else ""])
         for p in e.kaufliste:
-            w.writerow([p.gruppe, p.bezeichnung, p.menge, p.teil_id or "", p.quelle or "", p.hinweis])
+            w.writerow([p.gruppe, p.bezeichnung, p.menge, p.teil_id or "", p.quelle or "", p.hinweis, p.link or ""])
         # BOM mit UTF-8-Kennung, damit Excel Umlaute richtig zeigt
         (ziel / "stueckliste.csv").write_text(puffer.getvalue(), encoding="utf-8-sig")
         return [str(ziel / "stueckliste.md"), str(ziel / "stueckliste.csv")]

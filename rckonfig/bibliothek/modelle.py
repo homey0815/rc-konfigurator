@@ -54,7 +54,19 @@ class Kaufteil(_Basis):
     quelle: Quelle = Field(..., description="datenblatt | gemessen | richtwert")
     beigetragen_von: Optional[str] = None
     gewicht: Optional[float] = Field(None, gt=0, description="g")
+    link: Optional[str] = Field(None, pattern=r"^https?://", description="Hersteller- oder Händlerseite")
+    geschaetzt: list[str] = Field(
+        default_factory=list,
+        description="Felder, die nicht aus dem Datenblatt stammen (z. B. ['laschen_hoehe'])",
+    )
     notiz: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _geschaetzt_pruefen(self):
+        unbekannt = [f for f in self.geschaetzt if f not in type(self).model_fields]
+        if unbekannt:
+            raise ValueError(f"geschaetzt nennt unbekannte Felder: {', '.join(unbekannt)}")
+        return self
 
     # Felder, die auf andere Kaufteile verweisen: {feldname: kategorie}
     REFERENZEN: ClassVar[dict[str, str]] = {}

@@ -190,7 +190,9 @@ function zeichneKaufteile() {
           geaendert();
         },
       }, optionen),
-      wirksam ? h("div", { class: "info" }, wirksam.info) : null,
+      wirksam ? h("div", { class: "info" }, wirksam.info,
+        wirksam.link ? [" · ", h("a", { href: wirksam.link, target: "_blank", rel: "noopener" }, "Produktseite")] : null) : null,
+      wirksam?.geschaetzt?.length ? h("div", { class: "info geschaetzt" }, `geschätzt: ${wirksam.geschaetzt.join(", ")}`) : null,
       rolle === "riemen" ? h("div", { class: "info" }, "Die Länge wird automatisch passend gewählt.") : null));
   }
   s.append(h("p", { class: "hilfe" },
@@ -402,8 +404,9 @@ function zeichneKauf(r) {
         h("thead", {}, h("tr", {}, h("th", { class: "zahl" }, "Menge"), h("th", {}, "Bezeichnung"), h("th", {}, "Hinweis"))),
         h("tbody", {}, zeilen.map((p) => h("tr", {},
           h("td", { class: "zahl" }, `${p.menge}×`),
-          h("td", {}, p.bezeichnung, p.quelle ? h("span", { class: `abzeichen ${p.quelle}` }, p.quelle) : null),
-          h("td", { class: p.hinweis ? "nok" : "" }, p.hinweis || ""))))));
+          h("td", {}, p.link ? h("a", { href: p.link, target: "_blank", rel: "noopener" }, p.bezeichnung) : p.bezeichnung,
+            p.quelle ? h("span", { class: `abzeichen ${p.quelle}` }, p.quelle) : null),
+          h("td", { class: p.hinweis && !p.hinweis.startsWith("geschätzt") ? "nok" : "hinweis" }, p.hinweis || ""))))));
   }
 }
 

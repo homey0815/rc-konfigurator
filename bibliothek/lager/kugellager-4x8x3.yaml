@@ -1,11 +1,14 @@
 id: kugellager-4x8x3
-name: Kugellager 4×8×3 mm
+name: Kugellager 4×8×3 mm (MR84-2RS)
 hersteller: generisch
 massstab:
 - '1:16'
-quelle: richtwert
+quelle: datenblatt
 innen: 4.0
 aussen: 8.0
 breite: 3.0
 gewicht: 1
-notiz: Normmaß, Rillenkugellager mit Dichtscheiben (2RS).
+notiz: Normbezeichnung MR84-2RS (ISO 15/Miniaturreihe). Jeder Lagerhändler, z. B. 10er-Pack.
+artikelnummer: MR84-2RS
+geschaetzt:
+- gewicht

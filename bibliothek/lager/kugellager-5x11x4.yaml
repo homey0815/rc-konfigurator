@@ -1,11 +1,14 @@
 id: kugellager-5x11x4
-name: Kugellager 5×11×4 mm
+name: Kugellager 5×11×4 mm (MR115-2RS)
 hersteller: generisch
 massstab:
 - '1:10'
-quelle: richtwert
+quelle: datenblatt
 innen: 5.0
 aussen: 11.0
 breite: 4.0
 gewicht: 2
-notiz: Normmaß, Rillenkugellager mit Dichtscheiben (2RS).
+notiz: Normbezeichnung MR115-2RS (ISO 15/Miniaturreihe). Jeder Lagerhändler, z. B. 10er-Pack.
+artikelnummer: MR115-2RS
+geschaetzt:
+- gewicht

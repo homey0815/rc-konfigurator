@@ -174,3 +174,6 @@ td.druckeinstellung small { display: block; color: var(--muted); white-space: no
 .montage-kopf b { flex: 1; }
 .montage-schritt ul { margin: 6px 0 0; padding-left: 18px; line-height: 1.55; }
 #r-druck td:nth-child(2) { min-width: 190px; }
+td.hinweis { color: var(--muted); font-size: 12.5px; }
+.info.geschaetzt { color: var(--warn); }
+.reiterinhalt a, .schritte a { color: var(--akzent); }
