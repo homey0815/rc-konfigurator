@@ -11,7 +11,15 @@ Alles läuft offline. Die Teiledaten liegen als einfache YAML-Dateien im Ordner
 **Stand 0.1:** Felgen-Generator und Kalibrierkörper. Als Referenzklasse dient der
 1:10-Tourenwagen. Weitere Module folgen (siehe `docs/architektur.md`).
 
-## Einrichten (Windows, VS Code)
+## Schnellstart (Windows)
+
+**`start.bat` doppelklicken.** Beim ersten Start legt die Datei eine eigene
+Python-Umgebung im Ordner `.venv` an und installiert alles. Das dauert einige
+Minuten. Danach öffnet sich ein Menü für Felgen, Toleranztest, Bibliothek und
+Ausgabeordner. Voraussetzung ist Python 3.10 oder neuer (empfohlen 3.12). Wenn
+Python fehlt, sagt dir die Datei, wie du es installierst.
+
+## Einrichten von Hand (VS Code)
 
 ```powershell
 cd rc-konfigurator
