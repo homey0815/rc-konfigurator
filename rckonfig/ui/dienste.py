@@ -18,6 +18,7 @@ from ..bibliothek.modelle import KATEGORIE_NAMEN, ROLLEN, ROLLEN_NAMEN
 from ..export import exportieren
 from ..fahrzeug import ANTRIEBE, BAUGRUPPEN, Ergebnis, FahrzeugKonfig, KonfigFehler, baue_fahrzeug
 from ..fahrzeug.konfig import benoetigte_rollen
+from ..fahrzeug.montage import als_markdown, anleitung
 
 _SPERRE = threading.Lock()  # build123d/OCCT nicht parallel benutzen
 
@@ -134,10 +135,13 @@ class Dienste:
             "rollen": benoetigte_rollen(konfig.antrieb, a.bezug),
             "druckteile": [
                 {"id": d.id, "name": d.name, "baugruppe": d.baugruppe, "menge": d.menge,
-                 "gewicht_g": d.gewicht_g, "masse": d.masse, "bett_ok": d.bett_ok}
+                 "gewicht_g": d.gewicht_g, "masse": d.masse, "bett_ok": d.bett_ok,
+                 "druck": d.empfehlung.kurz() if d.empfehlung else "",
+                 "druck_hinweis": d.empfehlung.hinweis if d.empfehlung else ""}
                 for d in ergebnis.druckteile
             ],
             "kaufliste": [p.__dict__ for p in ergebnis.kaufliste],
+            "montage": [{"titel": m.titel, "text": m.text, "teile": m.teile} for m in anleitung(ergebnis)],
             "kinematik": [
                 [round(p.federweg, 2), round(p.sturz, 3), round(p.vorspur, 3)]
                 for p in ergebnis.layout.kinematik.kurve
@@ -186,6 +190,9 @@ class Dienste:
                 m.write(str(pfad))
                 dateien.append(str(pfad))
         dateien += self._stueckliste(ergebnis, ziel, teile)
+        (ziel / "montageanleitung.md").write_text(als_markdown(anleitung(ergebnis), konfig.name) + "\n",
+                                                  encoding="utf-8")
+        dateien.append(str(ziel / "montageanleitung.md"))
         (ziel / "projekt.yaml").write_text(
             yaml.safe_dump(konfig.model_dump(exclude_defaults=True), allow_unicode=True, sort_keys=False),
             encoding="utf-8",
@@ -196,9 +203,13 @@ class Dienste:
     def _stueckliste(self, e: Ergebnis, ziel: Path, teile) -> list[str]:
         md = [f"# Stückliste {e.konfig.name}", ""]
         md += ["## Kennwerte", ""] + [f"- **{k}:** {v}" for k, v in e.kennwerte.items()] + [""]
-        md += ["## Druckteile", "", "| Teil | Menge | Maße (mm) | Gewicht je Stück |", "|---|---|---|---|"]
+        md += ["## Druckteile", "",
+               "| Teil | Menge | Maße (mm) | Gewicht je Stück | Druck | Hinweis |",
+               "|---|---|---|---|---|---|"]
         for d in teile:
-            md.append(f"| {d.name} | {d.menge} | {d.masse[0]} × {d.masse[1]} × {d.masse[2]} | {d.gewicht_g} g |")
+            emp = d.empfehlung
+            md.append(f"| {d.name} | {d.menge} | {d.masse[0]} × {d.masse[1]} × {d.masse[2]} | {d.gewicht_g} g | "
+                      f"{emp.kurz() if emp else ''} | {emp.hinweis if emp else ''} |")
         md += ["", "## Kaufteile", "", "| Teil | Menge | Quelle | Hinweis |", "|---|---|---|---|"]
         for p in e.kaufliste:
             if p.gruppe == "Kaufteil":
@@ -215,7 +226,8 @@ class Dienste:
         w = csv.writer(puffer, delimiter=";")
         w.writerow(["Art", "Bezeichnung", "Menge", "Bibliotheks-ID", "Quelle", "Hinweis"])
         for d in teile:
-            w.writerow(["Druckteil", d.name, d.menge, d.id, "", ""])
+            emp = d.empfehlung
+            w.writerow(["Druckteil", d.name, d.menge, d.id, emp.kurz() if emp else "", emp.hinweis if emp else ""])
         for p in e.kaufliste:
             w.writerow([p.gruppe, p.bezeichnung, p.menge, p.teil_id or "", p.quelle or "", p.hinweis])
         # BOM mit UTF-8-Kennung, damit Excel Umlaute richtig zeigt

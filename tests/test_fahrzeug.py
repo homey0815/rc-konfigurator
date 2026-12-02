@@ -111,3 +111,32 @@ def test_lenkung_kennwerte_und_teile(bib):
 def test_zu_viel_einschlag_wird_als_anschlag_gemeldet(bib):
     e = baue_fahrzeug(FahrzeugKonfig(lenkung={"einschlag": 45, "ackermann": 60}), bib)
     assert any(h.startswith("Kollision beim Einlenken") for h in e.hinweise), e.hinweise
+
+
+def test_schwerpunkt_kennwerte(bib):
+    e = baue_fahrzeug(FahrzeugKonfig(), bib)
+    vorn, hinten = (int(x) for x in e.kennwerte["Gewichtsverteilung vorn : hinten"].split(" : "))
+    assert vorn + hinten == 100 and 30 < vorn < 70
+    assert float(e.kennwerte["Schwerpunkthöhe"].split()[0]) < 40
+
+
+@pytest.mark.parametrize("daten", [{}, {"antrieb": "allrad_riemen", "bezug": {"reifen": "drucken"}},
+                                   {"massstab": "1:16", "bezug": {"karosseriehalter": "ohne"}}])
+def test_montage_deckt_alle_teile_ab(daten):
+    from rckonfig.fahrzeug.montage import passt
+
+    r = Dienste(WURZEL).berechnen(daten)
+    assert r["ok"]
+    for v in r["vorschau"]:
+        assert any(passt(v["id"], e) for m in r["montage"] for e in m["teile"]), v["id"]
+    assert r["montage"][-1]["titel"] == "Einstellen"
+
+
+def test_druckempfehlung_fuer_jedes_teil(bib):
+    e = baue_fahrzeug(FahrzeugKonfig(bezug={"reifen": "drucken"}), bib)
+    for d in e.druckteile:
+        assert d.empfehlung is not None
+    tpu = next(d for d in e.druckteile if d.id == "reifen-tpu")
+    assert tpu.empfehlung.material.startswith("TPU")
+    arm = next(d for d in e.druckteile if d.id == "querlenker")
+    assert arm.empfehlung.fuellung == 100

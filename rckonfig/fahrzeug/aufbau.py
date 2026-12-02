@@ -18,6 +18,7 @@ from ..generatoren.rad_antrieb import riemenscheibe, tpu_reifen
 from ..geo import abstand, drehen_z180, quader, spiegeln_y, stab, zyl_y, zyl_z
 from . import teile as T
 from .konfig import Aufgeloest, FahrzeugKonfig, KonfigFehler, aufloesen
+from .druckempfehlung import Druckempfehlung, empfehlung
 from .layout import Layout, berechne_layout, riemenlaenge
 
 NORMLAENGEN = (4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 25, 30, 35, 40)
@@ -51,6 +52,7 @@ class Druckteil:
     gewicht_g: float = 0.0
     bett_ok: bool = True
     masse: tuple[float, float, float] = (0, 0, 0)
+    empfehlung: Druckempfehlung | None = None
 
     @property
     def menge(self) -> int:
@@ -256,8 +258,10 @@ def baue_fahrzeug(konfig: FahrzeugKonfig, bib: Bibliothek) -> Ergebnis:
         d.bett_ok = passt_flach and bb.size.Z <= bz
         if not d.bett_ok:
             hinweise.append(f"{d.name} ({d.masse[0]}×{d.masse[1]}×{d.masse[2]} mm) passt nicht aufs Druckbett")
-        fuell = 1.0 if d.baugruppe == "reifen" else profil.fuellgrad
-        d.gewicht_g = round(d.druck.volume / 1000 * profil.dichte * fuell, 1)
+        d.empfehlung = empfehlung(d.id, profil.material)
+        fuell = 1.0 if d.baugruppe == "reifen" else max(profil.fuellgrad, d.empfehlung.fuellung / 100)
+        dichte = 1.21 if d.baugruppe == "reifen" else profil.dichte  # TPU
+        d.gewicht_g = round(d.druck.volume / 1000 * dichte * fuell, 1)
 
     # ---------------------------------------------------------- Kaufteile als Körper
     vorschau: list[Vorschaukoerper] = []
@@ -397,6 +401,8 @@ def baue_fahrzeug(konfig: FahrzeugKonfig, bib: Bibliothek) -> Ergebnis:
             vorschau.append(Vorschaukoerper(f"{dteil.id}-{i}", dteil.name, "druck", dteil.baugruppe,
                                             FARBEN.get(dteil.baugruppe, "#d9822b"), k))
 
+    schwerpunkt = _schwerpunkt(a, L, druck, vorschau)
+    hinweise += schwerpunkt.pop("hinweise")
     hinweise += _kollisionen(druck, pruefkoerper)
     hinweise += _einlenken(L, druck, [k for n, k, _ in pruefkoerper if n == "Stoßdämpfer"])
 
@@ -413,6 +419,7 @@ def baue_fahrzeug(konfig: FahrzeugKonfig, bib: Bibliothek) -> Ergebnis:
     gewicht_druck = sum(dt.gewicht_g * dt.menge for dt in druck)
     laenge_ges = max(L.plx1, L.x_v + L.R) - min(L.plx0, L.x_h - L.R)
     breite_ges = L.spur + L.radbreite
+    kennwerte_sp = schwerpunkt
     kennwerte: dict[str, str | float] = {
         "Maßstab": konfig.massstab,
         "Antrieb": {"heck_riemen": "Heck, Riemen", "allrad_riemen": "Allrad, Riemen"}.get(konfig.antrieb, konfig.antrieb),
@@ -426,6 +433,7 @@ def baue_fahrzeug(konfig: FahrzeugKonfig, bib: Bibliothek) -> Ergebnis:
         "Gewicht geschätzt": f"{(gewicht_kauf + gewicht_druck) / 1000:.2f} kg "
         f"(davon Druck {gewicht_druck:.0f} g)",
         "Druckteile": f"{sum(dt.menge for dt in druck)} Stück, {len(druck)} verschiedene",
+        **kennwerte_sp,
     }
     lk = L.lenk
     kennwerte["Lenkeinschlag innen / außen"] = f"{lk.innen:.0f}° / {lk.aussen:.0f}°"
@@ -516,6 +524,61 @@ def _kollisionen(druck: list[Druckteil], pruef: list[tuple[str, Part, set[str]]]
                 gemeldet.add((n1, n2))
                 meldungen.append(f"Kollision: {n1} überschneidet {n2} ({vol:.0f} mm³)")
     return meldungen
+
+
+def _schwerpunkt(a: Aufgeloest, L: Layout, druck: list[Druckteil], vorschau) -> dict:
+    """Schwerpunkt aus allen Körpern mit bekanntem Gewicht (Kaufteile laut Bibliothek, Druckteile
+    aus Volumen × Dichte × Füllgrad). Kleinteile wie Schrauben und Lager bleiben außen vor."""
+    t = a.teile
+    profil = a.profil
+    einzel = {
+        "akku": t["akku"].gewicht, "servo": t["servo"].gewicht, "regler": t["regler"].gewicht,
+        "empfaenger": t["empfaenger"].gewicht, "motor": t["motor"].gewicht,
+        "ritzel": t["ritzel"].gewicht, "hauptzahnrad": t["hauptzahnrad"].gewicht,
+    }
+    praefix = {
+        "diff-": t["differential"].gewicht, "daempfer-": t["daempfer"].gewicht,
+        "reifen-": t["reifen"].gewicht if "reifen" in t else None,
+        "felge-": t["felge"].gewicht if "felge" in t else None,
+        "riemenscheibe-": t["riemenscheibe"].gewicht if "riemenscheibe" in t else None,
+        "welle-": 10 * L.s ** 3,
+    }
+    massen: list[tuple[float, tuple[float, float, float]]] = []
+    for k in vorschau:
+        if k.art != "kauf":
+            continue
+        g = einzel.get(k.id)
+        if g is None:
+            g = next((w for p, w in praefix.items() if k.id.startswith(p)), None)
+        if g:
+            c = k.koerper.center()
+            massen.append((g, (c.X, c.Y, c.Z)))
+    for d in druck:
+        fuell = 1.0 if d.baugruppe == "reifen" else profil.fuellgrad
+        for inst in d.instanzen:
+            c = inst.center()
+            massen.append((inst.volume / 1000 * profil.dichte * fuell, (c.X, c.Y, c.Z)))
+    m = sum(g for g, _ in massen)
+    sx = sum(g * p[0] for g, p in massen) / m
+    sy = sum(g * p[1] for g, p in massen) / m
+    sz = sum(g * p[2] for g, p in massen) / m
+    vorn = (sx - L.x_h) / L.radstand * 100
+    links = (0.5 + sy / L.spur) * 100
+    hinweise = []
+    if abs(links - 50) > 3:
+        seite_leicht = "links" if links < 50 else "rechts"
+        y_b = (L.Wp / 2 - 6 * L.s) * (1 if links < 50 else -1)
+        ballast = -m * sy / y_b
+        hinweise.append(
+            f"Gewicht {links:.0f} : {100 - links:.0f} (links : rechts) – mit ca. {abs(ballast):.0f} g Ausgleichsgewicht "
+            f"{seite_leicht} am Plattenrand wird es ausgeglichen"
+        )
+    return {
+        "Gewichtsverteilung vorn : hinten": f"{vorn:.0f} : {100 - vorn:.0f}",
+        "Gewichtsverteilung links : rechts": f"{links:.0f} : {100 - links:.0f}",
+        "Schwerpunkthöhe": f"{sz:.1f} mm über Boden",
+        "hinweise": hinweise,
+    }
 
 
 def _einlenken(L: Layout, druck: list[Druckteil], daempfer: list[Part]) -> list[str]:

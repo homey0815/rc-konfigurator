@@ -163,3 +163,14 @@ td input[type=checkbox] { accent-color: var(--akzent); }
 .lenkwerte small { display: block; color: var(--muted); font-size: 11.5px; }
 .lenkwerte b { font-weight: 600; font-size: 13px; }
 .diagramm { width: 100%; max-width: 640px; height: auto; border: 1px solid var(--linie); border-radius: 6px; margin-bottom: 14px; background: #fff; }
+td.druckeinstellung { font-size: 12.5px; white-space: nowrap; }
+td.druckeinstellung small { display: block; color: var(--muted); white-space: normal; max-width: 300px; font-size: 11.5px; }
+.montage { display: grid; grid-template-columns: 260px 1fr; gap: 18px; }
+.montage-liste { margin: 0; padding-left: 22px; }
+.montage-liste li { padding: 5px 6px; border-radius: 5px; cursor: pointer; color: var(--muted); }
+.montage-liste li.fertig { color: var(--text); }
+.montage-liste li.aktiv { background: var(--akzent-hell); color: var(--text); font-weight: 600; }
+.montage-kopf { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.montage-kopf b { flex: 1; }
+.montage-schritt ul { margin: 6px 0 0; padding-left: 18px; line-height: 1.55; }
+#r-druck td:nth-child(2) { min-width: 190px; }

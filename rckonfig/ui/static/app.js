@@ -308,6 +308,7 @@ function zeichneErgebnis() {
   const r = z.ergebnis;
   zeichneDruck(r);
   zeichneKauf(r);
+  zeichneMontage(r);
   zeichnePruefung(r);
   zeichneKennwerte(r);
 }
@@ -322,7 +323,8 @@ function zeichneDruck(r) {
 
   const tabelle = h("table", {},
     h("thead", {}, h("tr", {}, h("th", {}, ""), h("th", {}, "Teil"), h("th", { class: "zahl" }, "Menge"),
-      h("th", { class: "zahl" }, "Maße (mm)"), h("th", { class: "zahl" }, "Gewicht"), h("th", {}, "Druckbett"))),
+      h("th", { class: "zahl" }, "Maße (mm)"), h("th", { class: "zahl" }, "Gewicht"), h("th", {}, "Druckbett"),
+      h("th", {}, "Druckeinstellung"))),
     h("tbody", {}, r.druckteile.map((d) => h("tr", {
       class: `klickbar ${z.markiert === d.id ? "markiert" : ""}`,
       onclick: (e) => { if (e.target.tagName !== "INPUT") markieren(d.id); },
@@ -335,7 +337,9 @@ function zeichneDruck(r) {
       h("td", { class: "zahl" }, `${d.menge}×`),
       h("td", { class: "zahl" }, d.masse.map((x) => Math.round(x)).join(" × ")),
       h("td", { class: "zahl" }, `${d.gewicht_g.toFixed(1)} g`),
-      h("td", {}, d.bett_ok ? h("span", { class: "ok" }, "passt") : h("span", { class: "nok" }, "zu groß"))))));
+      h("td", {}, d.bett_ok ? h("span", { class: "ok" }, "passt") : h("span", { class: "nok" }, "zu groß")),
+      h("td", { class: "druckeinstellung", title: d.druck_hinweis || "" }, d.druck,
+        d.druck_hinweis ? h("small", {}, d.druck_hinweis) : null)))));
 
   const formate = [["sammel", "Alle Teile in einer 3MF (Bambu Studio)", true], ["3mf", "3MF je Teil", true], ["step", "STEP je Teil (für Fusion 360)", false], ["stl", "STL je Teil", false]];
   z.formate ??= Object.fromEntries(formate.map(([k, , an]) => [k, an]));
@@ -350,7 +354,7 @@ function zeichneDruck(r) {
       h("input", { type: "checkbox", checked: z.formate[k], onchange: (e) => (z.formate[k] = e.target.checked) }), name))),
     h("button", { class: "gross", disabled: !ausgewaehlt.length, onclick: exportieren },
       `${ausgewaehlt.length} ${ausgewaehlt.length === 1 ? "Teil" : "Teile"} exportieren`),
-    h("p", { class: "hilfe" }, "Dazu kommen immer die Stückliste (Markdown und CSV für Excel) und die Projektdatei."),
+    h("p", { class: "hilfe" }, "Dazu kommen immer Stückliste (Markdown und CSV für Excel), Montageanleitung und Projektdatei."),
     ergebnisBox);
 
   el.append(h("div", { class: "druck-raster" },
@@ -400,6 +404,48 @@ function zeichneKauf(r) {
           h("td", { class: "zahl" }, `${p.menge}×`),
           h("td", {}, p.bezeichnung, p.quelle ? h("span", { class: `abzeichen ${p.quelle}` }, p.quelle) : null),
           h("td", { class: p.hinweis ? "nok" : "" }, p.hinweis || ""))))));
+  }
+}
+
+// ------------------------------------------------------------------ Montage
+z.montageSchritt = null;
+const gehoertZu = (id, eintrag) => id === eintrag || id.startsWith(eintrag + "-");
+function schrittVon(id) {
+  const schritte = z.ergebnis?.montage || [];
+  for (let i = 0; i < schritte.length; i++) if (schritte[i].teile.some((e) => gehoertZu(id, e))) return i;
+  return schritte.length; // nicht zugeordnet: erst am Ende
+}
+
+function zeichneMontage(r) {
+  const el = leeren($("r-montage"));
+  if (!r?.ok) return;
+  const n = z.montageSchritt ?? 0;
+  const schritt = r.montage[n];
+  el.append(h("div", { class: "montage" },
+    h("ol", { class: "montage-liste" }, r.montage.map((m, i) => h("li", {
+      class: i === n ? "aktiv" : i < n ? "fertig" : "",
+      onclick: () => { z.montageSchritt = i; zeichneMontage(r); montageAnwenden(); },
+    }, m.titel))),
+    h("div", { class: "montage-schritt" },
+      h("div", { class: "montage-kopf" },
+        h("button", { class: "leise klein", disabled: n === 0, onclick: () => { z.montageSchritt = n - 1; zeichneMontage(r); montageAnwenden(); } }, "← Zurück"),
+        h("b", {}, `Schritt ${n + 1} von ${r.montage.length}: ${schritt.titel}`),
+        h("button", { class: "klein", disabled: n === r.montage.length - 1, onclick: () => { z.montageSchritt = n + 1; zeichneMontage(r); montageAnwenden(); } }, "Weiter →")),
+      h("ul", {}, schritt.text.map((t) => h("li", {}, t))),
+      h("p", { class: "hilfe" }, "In der 3D-Ansicht sind die Teile dieses Schritts hervorgehoben, spätere sind ausgeblendet."))));
+}
+
+function montageAnwenden() {
+  if (z.montageSchritt === null) { kaufModusAnwenden(); markieren(z.markiert, false); return; }
+  for (const m of gruppe.children) {
+    const i = schrittVon(m.userData.id);
+    m.visible = i <= z.montageSchritt;
+    const aktuell = i === z.montageSchritt;
+    m.material.emissive?.setHex(aktuell ? 0x7a3500 : 0x000000);
+    m.material.transparent = !aktuell;
+    m.material.opacity = aktuell ? 1 : 0.35;
+    m.material.depthWrite = aktuell;
+    m.material.needsUpdate = true;
   }
 }
 
@@ -523,6 +569,7 @@ async function ladeModell(r) {
   }
   kaufModusAnwenden();
   markieren(z.markiert, false);
+  if (z.montageSchritt !== null) montageAnwenden();
   if (ersteAnsicht) { ansichtZuruecksetzen(); ersteAnsicht = false; }
 }
 
@@ -585,7 +632,9 @@ renderer.domElement.addEventListener("pointerup", (e) => {
 // ------------------------------------------------------------------ Reiter, Kopf
 function zeigeReiter(name) {
   for (const b of $("reiter").children) b.classList.toggle("aktiv", b.dataset.reiter === name);
-  for (const r of ["druck", "kauf", "pruefung", "kennwerte"]) $(`r-${r}`).hidden = r !== name;
+  for (const r of ["druck", "kauf", "montage", "pruefung", "kennwerte"]) $(`r-${r}`).hidden = r !== name;
+  if (name !== "montage" && z.montageSchritt !== null) { z.montageSchritt = null; montageAnwenden(); }
+  if (name === "montage" && z.montageSchritt === null && z.ergebnis?.ok) { z.montageSchritt = 0; zeichneMontage(z.ergebnis); montageAnwenden(); }
 }
 $("reiter").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) zeigeReiter(b.dataset.reiter); });
 $("kaufteil-modus").addEventListener("click", (e) => {
