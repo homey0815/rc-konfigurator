@@ -90,11 +90,33 @@ def felge_aus_bibliothek(konfig: FelgenKonfig, bib: Bibliothek) -> FelgenErgebni
 def erzeuge_felge(
     k: FelgenKonfig, *, reifen: Reifen, mitnehmer: Mitnehmer, profil: Druckprofil
 ) -> FelgenErgebnis:
+    ergebnis = erzeuge_felge_werte(
+        k,
+        sitz_d=reifen.innendurchmesser,
+        breite=k.felgenbreite or reifen.breite,
+        mitnehmer=mitnehmer,
+        profil=profil,
+        aufziehen=reifen.befestigung == "aufziehen",
+    )
+    ergebnis.kennwerte["reifen"] = reifen.id
+    ergebnis.kennwerte["rad_aussendurchmesser_mm"] = reifen.aussendurchmesser
+    return ergebnis
+
+
+def erzeuge_felge_werte(
+    k: FelgenKonfig,
+    *,
+    sitz_d: float,
+    breite: float,
+    mitnehmer: Mitnehmer,
+    profil: Druckprofil,
+    aufziehen: bool = False,
+) -> FelgenErgebnis:
+    """Wie erzeuge_felge, aber mit direkt übergebenen Maßen (z. B. für gedruckte Reifen)."""
     hinweise: list[str] = []
 
     # ---------------------------------------------------------- Grundmaße
-    breite = k.felgenbreite or reifen.breite
-    r_sitz = reifen.innendurchmesser / 2  # Wulstsitz = Außenradius Felgenbett
+    r_sitz = sitz_d / 2  # Wulstsitz = Außenradius Felgenbett
     r_horn = r_sitz + k.horn_hoehe
     r_bett_innen = r_sitz - k.bett_wand
     hb = k.horn_breite
@@ -147,7 +169,7 @@ def erzeuge_felge(
             "Anlagefläche liegt innerhalb der Speichenebene – Nabe ist sehr kurz, Speichen "
             "tragen direkt."
         )
-    if reifen.befestigung == "aufziehen":
+    if aufziehen:
         hinweise.append(
             "Reifen wird nur aufgezogen: Sitz vor dem Serien-Druck mit einem Testring prüfen."
         )
@@ -198,7 +220,6 @@ def erzeuge_felge(
     # ---------------------------------------------------------- Kennwerte
     volumen_cm3 = felge.volume / 1000
     kennwerte: dict[str, float | str] = {
-        "reifen": reifen.id,
         "mitnehmer": mitnehmer.id,
         "druckprofil": profil.id,
         "design": k.design.typ,
@@ -212,7 +233,6 @@ def erzeuge_felge(
         "achsbohrung_mm": round(2 * r_bohrung, 3),
         "radmutter_senkung_d_mm": round(2 * r_senkung, 2),
         "radmutter_senkung_tiefe_mm": round(max(0.0, senkung_tiefe), 2),
-        "rad_aussendurchmesser_mm": reifen.aussendurchmesser,
         "volumen_cm3": round(volumen_cm3, 2),
         "gewicht_g_vollmaterial": round(volumen_cm3 * profil.dichte, 1),
     }

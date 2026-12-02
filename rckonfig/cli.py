@@ -137,6 +137,37 @@ def cmd_toleranztest(args) -> int:
     return 0
 
 
+def cmd_ui(args) -> int:
+    from .ui.server import starten
+
+    wurzel = Path(args.wurzel).resolve() if args.wurzel else finde_wurzel()
+    starten(wurzel, port=args.port, browser=not args.ohne_browser)
+    return 0
+
+
+def cmd_fahrzeug(args) -> int:
+    from .ui.dienste import Dienste
+
+    wurzel = Path(args.wurzel).resolve() if args.wurzel else finde_wurzel()
+    with open(args.projekt, encoding="utf-8") as f:
+        konfig = yaml.safe_load(f) or {}
+    d = Dienste(wurzel)
+    r = d.berechnen(konfig)
+    if not r["ok"]:
+        for fehler in r["fehler"]:
+            print(f"  ✗ {fehler}")
+        return 1
+    for k, v in r["kennwerte"].items():
+        print(f"    {k:<38} {v}")
+    for h in r["hinweise"]:
+        print(f"  ! {h}")
+    auswahl = args.nur.split(",") if args.nur else None
+    e = d.exportieren({"konfig": konfig, "auswahl": auswahl, "formate": _formate(args.formate),
+                       "ziel": args.ausgabe})
+    print(f"✓ {len(e['dateien'])} Dateien in {e['ordner']}")
+    return 0
+
+
 # ------------------------------------------------------------------ Parser
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="rckonfig", description="RC-Chassis-Konfigurator")
@@ -164,6 +195,18 @@ def parser() -> argparse.ArgumentParser:
     tol.add_argument("--ausgabe", default="ausgabe")
     tol.add_argument("--formate", default="3mf")
     tol.set_defaults(func=cmd_toleranztest)
+
+    ui = unter.add_parser("ui", help="Weboberfläche starten")
+    ui.add_argument("--port", type=int, default=8765)
+    ui.add_argument("--ohne-browser", action="store_true")
+    ui.set_defaults(func=cmd_ui)
+
+    fz = unter.add_parser("fahrzeug", help="Komplettes Fahrzeug aus einer Projektdatei exportieren")
+    fz.add_argument("projekt", help="YAML-Datei, z. B. projekte/beispiel.yaml")
+    fz.add_argument("--ausgabe", default="", help="Zielordner (Standard: ausgabe/<name>)")
+    fz.add_argument("--formate", default="3mf", help="step, 3mf, stl, sammel")
+    fz.add_argument("--nur", help="nur diese Druckteil-IDs, kommagetrennt")
+    fz.set_defaults(func=cmd_fahrzeug)
     return p
 
 

@@ -1,0 +1,13 @@
+id: generisch-2s-shorty-4000
+name: LiPo 2S Shorty 4000 mAh
+hersteller: generisch
+massstab:
+- '1:10'
+quelle: richtwert
+laenge: 96.0
+breite: 47.0
+hoehe: 25.0
+zellen: 2
+kapazitaet: 4000.0
+gewicht: 200
+notiz: Typischer Wert der 1:10-Klasse. Vor dem Druck am echten Teil nachmessen.

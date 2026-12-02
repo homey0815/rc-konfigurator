@@ -1,0 +1,15 @@
+# Vorlage: nach bibliothek/riemenscheibe/<id>.yaml kopieren und ausfüllen. Alle Maße in mm.
+# quelle: datenblatt | gemessen | richtwert
+id: hersteller-modell-riemenscheibe
+name: Hersteller Modell (riemenscheibe)
+hersteller: Hersteller
+artikelnummer: '12345'
+massstab:
+- '1:16'
+quelle: gemessen
+teilung: 2.0
+zaehne: 16
+breite: 6.0
+bohrung: 4.0
+gewicht: 1
+beigetragen_von: Dein Name

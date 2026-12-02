@@ -2,7 +2,8 @@
 rem ==========================================================================
 rem  RC-Konfigurator - Start per Doppelklick
 rem  Erster Start: legt .venv an und installiert alles (einige Minuten).
-rem  Danach: Menue.
+rem  Danach: Oberflaeche im Browser. "start.bat menue" bzw. konsole.bat
+rem  oeffnet stattdessen das Konsolenmenue.
 rem ==========================================================================
 setlocal EnableExtensions EnableDelayedExpansion
 chcp 65001 >nul
@@ -18,6 +19,21 @@ if not exist ".venv\installiert.txt" (
     echo.
     pause
 )
+if /i "%~1"=="menue" goto :menue
+
+:oberflaeche
+cls
+echo.
+echo  RC-Konfigurator wird gestartet. Der Browser oeffnet sich gleich.
+echo  Dieses Fenster offen lassen, solange du arbeitest.
+"%VPY%" -m rckonfig ui
+if errorlevel 1 (
+    echo.
+    echo  Start fehlgeschlagen. Meldung oben pruefen oder "Installation aktualisieren"
+    echo  ueber konsole.bat ausfuehren.
+    pause
+)
+goto :eof
 
 :menue
 cls
@@ -34,9 +50,10 @@ echo    [5]  Bibliothek pruefen
 echo    [6]  Ausgabeordner oeffnen
 echo    [7]  Tests ausfuehren
 echo    [8]  Installation aktualisieren
+echo    [9]  Oberflaeche im Browser starten
 echo    [0]  Beenden
 echo.
-choice /c 123456780 /n /m "  Auswahl: "
+choice /c 1234567890 /n /m "  Auswahl: "
 set "taste=%errorlevel%"
 if "%taste%"=="1" call :felge
 if "%taste%"=="2" call :alle_felgen
@@ -46,7 +63,8 @@ if "%taste%"=="5" call :rk bibliothek pruefen
 if "%taste%"=="6" call :ausgabe_oeffnen
 if "%taste%"=="7" "%VPY%" -m pytest -q
 if "%taste%"=="8" call :installieren
-if "%taste%"=="9" goto :eof
+if "%taste%"=="9" goto :oberflaeche
+if "%taste%"=="10" goto :eof
 echo.
 pause
 goto :menue

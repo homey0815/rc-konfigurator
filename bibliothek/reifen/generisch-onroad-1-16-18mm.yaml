@@ -1,0 +1,13 @@
+id: generisch-onroad-1-16-18mm
+name: Onroad-Reifen 1:16, 18 mm (generisch)
+hersteller: generisch
+massstab:
+- '1:16'
+quelle: richtwert
+befestigung: kleben
+einlage: Schaum
+aussendurchmesser: 44.0
+breite: 18.0
+innendurchmesser: 32.0
+notiz: Grob abgeleiteter Wert für 1:16 – die Klasse ist kaum genormt. Unbedingt am echten Teil
+  nachmessen.

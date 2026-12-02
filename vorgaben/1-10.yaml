@@ -1,0 +1,38 @@
+massstab: '1:10'
+name: 1:10 Onroad (Tourenwagen/Drift)
+radstand: 257.0
+spur: 165.0
+bodenfreiheit: 6.0
+plattendicke: 4.0
+plattenbreite: 92.0
+ueberhang_vorn: 40.0
+ueberhang_hinten: 40.0
+bulkhead_tiefe: 24.0
+stift_d: 3.0
+schraube: M3
+schraube_d: 3.0
+wand: 2.0
+rad_aussendurchmesser: 64.0
+radbreite: 26.0
+felgensitz_d: 52.0
+mittelwelle_zaehne: 20
+mittelwelle_x_anteil: -0.11
+karosserie_hoehe: 95.0
+kaufteile:
+  reifen: generisch-tourenwagen-26mm-gummi
+  felge: generisch-tourenwagen-26mm-et3
+  mitnehmer: generisch-sechskant-12mm-5mm
+  radlager: kugellager-5x10x4
+  differential: generisch-kugeldiff-1-10-38z
+  daempfer: generisch-daempfer-1-10-tc
+  motor: generisch-540-brushless-13-5t
+  ritzel: generisch-64dp-28z
+  hauptzahnrad: generisch-64dp-100z
+  regler: generisch-regler-1-10
+  servo: generisch-standardservo
+  akku: generisch-2s-hardcase-5000
+  empfaenger: generisch-empfaenger-klein
+  mittelwellenlager: kugellager-5x10x4
+  riemenscheibe: generisch-s3m-20z-5mm
+  riemen: generisch-s3m-5mm
+notiz: Orientiert an der verbreiteten 1:10-Tourenwagenklasse (190 mm Breite über alles).

@@ -1,0 +1,50 @@
+id: generisch-s3m-5mm
+name: Zahnriemen S3M, 5 mm breit
+hersteller: generisch
+massstab:
+- '1:10'
+quelle: richtwert
+profil: S3M
+teilung: 3.0
+breite: 5.0
+zaehne:
+- 90
+- 93
+- 96
+- 99
+- 102
+- 105
+- 108
+- 111
+- 114
+- 117
+- 120
+- 123
+- 126
+- 129
+- 132
+- 135
+- 138
+- 141
+- 144
+- 147
+- 150
+- 153
+- 156
+- 159
+- 162
+- 165
+- 168
+- 171
+- 174
+- 177
+- 180
+- 183
+- 186
+- 189
+- 192
+- 195
+- 198
+gewicht: 3
+notiz: Gängige Längen im 3-Zähne-Raster. Vor dem Kauf prüfen, ob die berechnete Länge lieferbar
+  ist.

@@ -1,0 +1,152 @@
+{
+  "$defs": {
+    "Quelle": {
+      "description": "Woher stammen die Maße? Wichtig, sobald andere Leute beitragen.",
+      "enum": [
+        "datenblatt",
+        "gemessen",
+        "richtwert"
+      ],
+      "title": "Quelle",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "description": "Version des Datenformats",
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "id": {
+      "description": "Eindeutige Kennung, nur a-z, 0-9 und Bindestrich. Muss dem Dateinamen entsprechen.",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "title": "Id",
+      "type": "string"
+    },
+    "name": {
+      "description": "Lesbarer Name",
+      "minLength": 3,
+      "title": "Name",
+      "type": "string"
+    },
+    "hersteller": {
+      "default": "generisch",
+      "description": "Hersteller oder 'generisch'",
+      "title": "Hersteller",
+      "type": "string"
+    },
+    "artikelnummer": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Artikelnummer"
+    },
+    "massstab": {
+      "description": "Maßstäbe, für die das Teil üblich ist, z. B. ['1:10']",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Massstab",
+      "type": "array"
+    },
+    "quelle": {
+      "$ref": "#/$defs/Quelle",
+      "description": "datenblatt | gemessen | richtwert"
+    },
+    "beigetragen_von": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Beigetragen Von"
+    },
+    "gewicht": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "g",
+      "title": "Gewicht"
+    },
+    "notiz": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Notiz"
+    },
+    "kategorie": {
+      "const": "akku",
+      "default": "akku",
+      "title": "Kategorie",
+      "type": "string"
+    },
+    "laenge": {
+      "exclusiveMinimum": 0,
+      "title": "Laenge",
+      "type": "number"
+    },
+    "breite": {
+      "exclusiveMinimum": 0,
+      "title": "Breite",
+      "type": "number"
+    },
+    "hoehe": {
+      "exclusiveMinimum": 0,
+      "title": "Hoehe",
+      "type": "number"
+    },
+    "zellen": {
+      "description": "LiPo-Zellen in Reihe",
+      "minimum": 1,
+      "title": "Zellen",
+      "type": "integer"
+    },
+    "kapazitaet": {
+      "description": "mAh",
+      "exclusiveMinimum": 0,
+      "title": "Kapazitaet",
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "massstab",
+    "quelle",
+    "laenge",
+    "breite",
+    "hoehe",
+    "zellen",
+    "kapazitaet"
+  ],
+  "title": "Akku",
+  "type": "object",
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

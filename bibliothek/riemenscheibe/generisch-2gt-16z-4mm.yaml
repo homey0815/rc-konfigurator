@@ -1,0 +1,13 @@
+id: generisch-2gt-16z-4mm
+name: Riemenscheibe 2GT 16 Z, Bohrung 4 mm
+hersteller: generisch
+massstab:
+- '1:16'
+quelle: richtwert
+teilung: 2.0
+zaehne: 16
+breite: 6.0
+bohrung: 4.0
+gewicht: 1
+notiz: Grob abgeleiteter Wert für 1:16 – die Klasse ist kaum genormt. Unbedingt am echten Teil
+  nachmessen.

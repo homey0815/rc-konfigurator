@@ -1,0 +1,15 @@
+# Vorlage: nach bibliothek/daempfer/<id>.yaml kopieren und ausfüllen. Alle Maße in mm.
+# quelle: datenblatt | gemessen | richtwert
+id: hersteller-modell-daempfer
+name: Hersteller Modell (daempfer)
+hersteller: Hersteller
+artikelnummer: '12345'
+massstab:
+- '1:10'
+quelle: gemessen
+laenge: 60.0
+hub: 18.0
+koerper_d: 16.0
+auge_bohrung: 3.0
+gewicht: 12
+beigetragen_von: Dein Name

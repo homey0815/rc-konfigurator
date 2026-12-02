@@ -1,0 +1,15 @@
+id: generisch-kugeldiff-1-10-38z
+name: Differential 1:10 Tourenwagen, Riemenscheibe 38 Z
+hersteller: generisch
+massstab:
+- '1:10'
+quelle: richtwert
+breite: 44.0
+koerper_d: 38.0
+lager: kugellager-10x15x4
+riemenscheibe_zaehne: 38
+riemenscheibe_versatz: 10.0
+riemen_teilung: 3.0
+riemen_breite_max: 5.5
+gewicht: 40
+notiz: Typischer Wert der 1:10-Klasse. Vor dem Druck am echten Teil nachmessen.

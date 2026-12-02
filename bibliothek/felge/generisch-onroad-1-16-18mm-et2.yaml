@@ -1,0 +1,13 @@
+id: generisch-onroad-1-16-18mm-et2
+name: Onroad-Felge 1:16, 18 mm, ET 2 (generisch)
+hersteller: generisch
+massstab:
+- '1:16'
+quelle: richtwert
+sitz_durchmesser: 32.0
+breite: 18.0
+einpresstiefe: 2.0
+mitnehmer_sw: 7.0
+gewicht: 5
+notiz: Grob abgeleiteter Wert für 1:16 – die Klasse ist kaum genormt. Unbedingt am echten Teil
+  nachmessen.

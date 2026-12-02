@@ -64,6 +64,29 @@
       "title": "Min Wandstaerke",
       "type": "number"
     },
+    "bauraum": {
+      "default": [
+        256,
+        256,
+        256
+      ],
+      "description": "mm, X Y Z des Druckbetts",
+      "items": {
+        "type": "number"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "title": "Bauraum",
+      "type": "array"
+    },
+    "fuellgrad": {
+      "default": 0.5,
+      "description": "Anteil Vollmaterial für Gewichtsschätzung",
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "title": "Fuellgrad",
+      "type": "number"
+    },
     "notiz": {
       "anyOf": [
         {

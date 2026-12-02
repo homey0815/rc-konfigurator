@@ -1,0 +1,16 @@
+id: generisch-540-brushed
+name: 540er Brushed-Motor (Silberbüchse)
+hersteller: generisch
+massstab:
+- '1:10'
+quelle: richtwert
+typ: brushed
+durchmesser: 36.0
+laenge: 50.0
+welle_d: 3.175
+welle_laenge: 13.0
+lochabstand: 25.0
+loch_gewinde: M3
+kv: 2400.0
+gewicht: 160
+notiz: Typischer Wert der 1:10-Klasse. Vor dem Druck am echten Teil nachmessen.

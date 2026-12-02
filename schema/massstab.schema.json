@@ -1,0 +1,167 @@
+{
+  "additionalProperties": false,
+  "description": "Grundmaße und Kaufteil-Vorauswahl für einen Maßstab.\n\nAlle Werte sind Startwerte – in der Oberfläche überschreibbar.",
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "massstab": {
+      "pattern": "^1:[0-9]+$",
+      "title": "Massstab",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "radstand": {
+      "exclusiveMinimum": 0,
+      "title": "Radstand",
+      "type": "number"
+    },
+    "spur": {
+      "description": "mm, Radmitte zu Radmitte",
+      "exclusiveMinimum": 0,
+      "title": "Spur",
+      "type": "number"
+    },
+    "bodenfreiheit": {
+      "description": "mm, Unterkante Chassisplatte",
+      "exclusiveMinimum": 0,
+      "title": "Bodenfreiheit",
+      "type": "number"
+    },
+    "plattendicke": {
+      "exclusiveMinimum": 0,
+      "title": "Plattendicke",
+      "type": "number"
+    },
+    "plattenbreite": {
+      "exclusiveMinimum": 0,
+      "title": "Plattenbreite",
+      "type": "number"
+    },
+    "ueberhang_vorn": {
+      "description": "mm, Platte vor der Vorderachse",
+      "minimum": 0,
+      "title": "Ueberhang Vorn",
+      "type": "number"
+    },
+    "ueberhang_hinten": {
+      "minimum": 0,
+      "title": "Ueberhang Hinten",
+      "type": "number"
+    },
+    "bulkhead_tiefe": {
+      "description": "mm, in Fahrtrichtung",
+      "exclusiveMinimum": 0,
+      "title": "Bulkhead Tiefe",
+      "type": "number"
+    },
+    "stift_d": {
+      "description": "mm, Querlenker- und Achsschenkelstifte",
+      "exclusiveMinimum": 0,
+      "title": "Stift D",
+      "type": "number"
+    },
+    "schraube": {
+      "description": "Standardschraube, z. B. M3",
+      "title": "Schraube",
+      "type": "string"
+    },
+    "schraube_d": {
+      "exclusiveMinimum": 0,
+      "title": "Schraube D",
+      "type": "number"
+    },
+    "wand": {
+      "description": "mm, Grundwandstärke der Druckteile",
+      "exclusiveMinimum": 0,
+      "title": "Wand",
+      "type": "number"
+    },
+    "rad_aussendurchmesser": {
+      "description": "für gedruckte Reifen",
+      "exclusiveMinimum": 0,
+      "title": "Rad Aussendurchmesser",
+      "type": "number"
+    },
+    "radbreite": {
+      "description": "für gedruckte Felgen/Reifen",
+      "exclusiveMinimum": 0,
+      "title": "Radbreite",
+      "type": "number"
+    },
+    "felgensitz_d": {
+      "description": "für gedruckte Felge + gedruckten Reifen",
+      "exclusiveMinimum": 0,
+      "title": "Felgensitz D",
+      "type": "number"
+    },
+    "mittelwelle_zaehne": {
+      "description": "gedruckte Riemenscheibe Mittelwelle",
+      "minimum": 10,
+      "title": "Mittelwelle Zaehne",
+      "type": "integer"
+    },
+    "mittelwelle_x_anteil": {
+      "description": "Lage der Mittelwelle als Anteil des Radstands (−0,1 = leicht hinter der Mitte)",
+      "title": "Mittelwelle X Anteil",
+      "type": "number"
+    },
+    "karosserie_hoehe": {
+      "description": "mm, Oberkante Karosseriehalter über Boden",
+      "exclusiveMinimum": 0,
+      "title": "Karosserie Hoehe",
+      "type": "number"
+    },
+    "kaufteile": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Vorauswahl je Rolle",
+      "title": "Kaufteile",
+      "type": "object"
+    },
+    "notiz": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Notiz"
+    }
+  },
+  "required": [
+    "massstab",
+    "name",
+    "radstand",
+    "spur",
+    "bodenfreiheit",
+    "plattendicke",
+    "plattenbreite",
+    "ueberhang_vorn",
+    "ueberhang_hinten",
+    "bulkhead_tiefe",
+    "stift_d",
+    "schraube",
+    "schraube_d",
+    "wand",
+    "rad_aussendurchmesser",
+    "radbreite",
+    "felgensitz_d",
+    "mittelwelle_zaehne",
+    "mittelwelle_x_anteil",
+    "karosserie_hoehe"
+  ],
+  "title": "MassstabVorgabe",
+  "type": "object",
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

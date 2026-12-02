@@ -1,0 +1,14 @@
+id: generisch-sechskant-7mm-4mm
+name: 7-mm-Sechskant-Mitnehmer, 4 mm dick (generisch)
+hersteller: generisch
+massstab:
+- '1:16'
+quelle: richtwert
+form: sechskant
+schluesselweite: 7.0
+dicke: 4.0
+achse_gewinde: M3
+achse_durchmesser: 3.0
+radmutter_schluesselweite: 5.5
+notiz: Grob abgeleiteter Wert für 1:16 – die Klasse ist kaum genormt. Unbedingt am echten Teil
+  nachmessen.

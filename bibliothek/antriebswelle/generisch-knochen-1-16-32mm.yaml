@@ -1,0 +1,12 @@
+id: generisch-knochen-1-16-32mm
+name: Antriebsknochen 1:16, 32 mm
+hersteller: generisch
+massstab:
+- '1:16'
+quelle: richtwert
+art: knochen
+laenge: 32.0
+ausgleich: 1.5
+gewicht: 3
+notiz: Grob abgeleiteter Wert für 1:16 – die Klasse ist kaum genormt. Unbedingt am echten Teil
+  nachmessen.

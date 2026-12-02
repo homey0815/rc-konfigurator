@@ -1,0 +1,18 @@
+# Vorlage: nach bibliothek/differential/<id>.yaml kopieren und ausfüllen. Alle Maße in mm.
+# quelle: datenblatt | gemessen | richtwert
+id: hersteller-modell-differential
+name: Hersteller Modell (differential)
+hersteller: Hersteller
+artikelnummer: '12345'
+massstab:
+- '1:16'
+quelle: gemessen
+breite: 30.0
+koerper_d: 22.0
+lager: kugellager-8x12x3-5
+riemenscheibe_zaehne: 30
+riemenscheibe_versatz: 7.0
+riemen_teilung: 2.0
+riemen_breite_max: 4.5
+gewicht: 15
+beigetragen_von: Dein Name

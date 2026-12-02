@@ -1,0 +1,97 @@
+from pathlib import Path
+
+import pytest
+
+from rckonfig.bibliothek import Bibliothek
+from rckonfig.fahrzeug import FahrzeugKonfig, KonfigFehler, baue_fahrzeug
+from rckonfig.ui.dienste import Dienste
+
+WURZEL = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(scope="module")
+def bib():
+    return Bibliothek.laden(WURZEL)
+
+
+KOMBINATIONEN = [
+    {},
+    {"antrieb": "allrad_riemen"},
+    {"bezug": {"reifen": "drucken", "felgen": "drucken"}},
+    {"bezug": {"reifen": "drucken", "felgen": "kaufen", "riemenscheibe": "kaufen"}},
+    {"antrieb": "allrad_riemen", "bezug": {"felgen": "kaufen", "karosseriehalter": "ohne"}},
+    {"kaufteile": {"akku": "generisch-2s-shorty-4000", "motor": "generisch-540-brushed"}},
+    {"massstab": "1:16"},
+    {"massstab": "1:16", "antrieb": "allrad_riemen", "bezug": {"reifen": "drucken"}},
+    {"massstab": "1:16", "bezug": {"felgen": "kaufen", "riemenscheibe": "kaufen"}},
+]
+
+
+@pytest.mark.parametrize("daten", KOMBINATIONEN, ids=lambda d: str(d) or "standard")
+def test_kombination_baut_ohne_kollision(bib, daten):
+    e = baue_fahrzeug(FahrzeugKonfig.model_validate(daten), bib)
+    assert not [h for h in e.hinweise if h.startswith("Kollision")], e.hinweise
+    for d in e.druckteile:
+        assert d.druck.is_valid, d.id
+        assert len(d.druck.solids()) == 1, f"{d.id} besteht aus mehreren Körpern"
+        assert d.bett_ok, d.id
+        assert d.druck.bounding_box().min.Z == pytest.approx(0, abs=0.01), f"{d.id} liegt nicht auf dem Bett"
+
+
+def test_bezug_steuert_teileliste(bib):
+    gedruckt = baue_fahrzeug(FahrzeugKonfig(bezug={"reifen": "drucken"}), bib)
+    gekauft = baue_fahrzeug(FahrzeugKonfig(bezug={"reifen": "kaufen"}), bib)
+    assert "reifen-tpu" in {d.id for d in gedruckt.druckteile}
+    assert "reifen-tpu" not in {d.id for d in gekauft.druckteile}
+    assert any(p.bezeichnung.startswith("Reifen") for p in gekauft.kaufliste)
+    assert not any(p.bezeichnung.startswith("Reifen") for p in gedruckt.kaufliste)
+
+
+def test_allrad_hat_zwei_differentiale_und_riemen(bib):
+    e = baue_fahrzeug(FahrzeugKonfig(antrieb="allrad_riemen"), bib)
+    diff = next(p for p in e.kaufliste if p.bezeichnung.startswith("Differential"))
+    assert diff.menge == 2
+    assert "Riemen vorn" in e.kennwerte
+
+
+def test_lange_platte_wird_geteilt(bib):
+    e = baue_fahrzeug(FahrzeugKonfig(massstab="1:10"), bib)
+    ids = {d.id for d in e.druckteile}
+    assert {"chassisplatte-vorn", "chassisplatte-hinten", "plattenverbinder"} <= ids
+    e16 = baue_fahrzeug(FahrzeugKonfig(massstab="1:16"), bib)
+    assert "chassisplatte" in {d.id for d in e16.druckteile}
+
+
+@pytest.mark.parametrize(
+    "daten, text",
+    [
+        ({"antrieb": "allrad_kardan"}, "Planung"),
+        ({"kaufteile": {"ritzel": "generisch-m05-15z-2-3mm"}}, "Ritzel"),
+        ({"spur": 120}, "Spur"),
+        ({"bezug": {"daempfer": "drucken"}}, "Planung"),
+        ({"massstab": "1:7"}, "Maßstab"),
+    ],
+)
+def test_unmoegliches_wird_erklaert(bib, daten, text):
+    with pytest.raises(KonfigFehler) as e:
+        baue_fahrzeug(FahrzeugKonfig.model_validate(daten), bib)
+    assert any(text in g for g in e.value.gruende), e.value.gruende
+
+
+def test_dienste_berechnen_und_export(tmp_path):
+    d = Dienste(WURZEL)
+    r = d.berechnen({"massstab": "1:16"})
+    assert r["ok"], r
+    assert d.mesh(r["schluessel"])
+    assert {v["art"] for v in r["vorschau"]} == {"druck", "kauf"}
+    e = d.exportieren({"konfig": {"massstab": "1:16"}, "auswahl": ["querlenker", "felge"],
+                       "formate": ["3mf", "sammel"], "ziel": str(tmp_path / "aus")})
+    assert e["ok"]
+    namen = set(e["dateien"])
+    assert {"querlenker_4x.3mf", "felge_4x.3mf", "stueckliste.md", "stueckliste.csv", "projekt.yaml"} <= namen
+    assert not any(n.startswith("chassisplatte") for n in namen)
+
+
+def test_dienste_melden_fehler_statt_absturz():
+    r = Dienste(WURZEL).berechnen({"antrieb": "allrad_kardan"})
+    assert r["ok"] is False and r["fehler"]

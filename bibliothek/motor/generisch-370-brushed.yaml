@@ -1,0 +1,17 @@
+id: generisch-370-brushed
+name: 370er Brushed-Motor
+hersteller: generisch
+massstab:
+- '1:16'
+quelle: richtwert
+typ: brushed
+durchmesser: 24.4
+laenge: 30.5
+welle_d: 2.3
+welle_laenge: 10.0
+lochabstand: 17.0
+loch_gewinde: M2.5
+kv: 3500.0
+gewicht: 50
+notiz: Grob abgeleiteter Wert für 1:16 – die Klasse ist kaum genormt. Unbedingt am echten Teil
+  nachmessen.

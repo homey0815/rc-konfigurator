@@ -76,6 +76,20 @@
       "default": null,
       "title": "Beigetragen Von"
     },
+    "gewicht": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "g",
+      "title": "Gewicht"
+    },
     "notiz": {
       "anyOf": [
         {

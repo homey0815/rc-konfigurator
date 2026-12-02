@@ -1,0 +1,13 @@
+id: generisch-regler-klein
+name: Fahrtregler, kompakt
+hersteller: generisch
+massstab:
+- '1:16'
+quelle: richtwert
+laenge: 30.0
+breite: 22.0
+hoehe: 12.0
+zellen_max: 2
+gewicht: 20
+notiz: Grob abgeleiteter Wert für 1:16 – die Klasse ist kaum genormt. Unbedingt am echten Teil
+  nachmessen.

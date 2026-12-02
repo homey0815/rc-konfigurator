@@ -1,0 +1,38 @@
+massstab: '1:16'
+name: 1:16 Onroad
+radstand: 165.0
+spur: 106.0
+bodenfreiheit: 5.0
+plattendicke: 3.0
+plattenbreite: 64.0
+ueberhang_vorn: 26.0
+ueberhang_hinten: 26.0
+bulkhead_tiefe: 16.0
+stift_d: 2.0
+schraube: M2
+schraube_d: 2.0
+wand: 1.6
+rad_aussendurchmesser: 44.0
+radbreite: 18.0
+felgensitz_d: 32.0
+mittelwelle_zaehne: 16
+mittelwelle_x_anteil: -0.11
+karosserie_hoehe: 62.0
+kaufteile:
+  reifen: generisch-onroad-1-16-18mm
+  felge: generisch-onroad-1-16-18mm-et2
+  mitnehmer: generisch-sechskant-7mm-4mm
+  radlager: kugellager-4x8x3
+  differential: generisch-diff-1-16-30z
+  daempfer: generisch-daempfer-1-16
+  motor: generisch-370-brushed
+  ritzel: generisch-m05-15z-2-3mm
+  hauptzahnrad: generisch-m05-60z
+  regler: generisch-regler-klein
+  servo: generisch-mikroservo-9g
+  akku: generisch-2s-1100
+  empfaenger: generisch-empfaenger-klein
+  mittelwellenlager: kugellager-4x8x3
+  riemenscheibe: generisch-2gt-16z-4mm
+  riemen: generisch-2gt-4mm
+notiz: Grob aus 1:10 abgeleitet. 1:16 ist kaum genormt – Maße an den eigenen Kaufteilen prüfen.

@@ -1,0 +1,16 @@
+id: generisch-540-brushless-13-5t
+name: 540er Brushless-Motor 13,5 T
+hersteller: generisch
+massstab:
+- '1:10'
+quelle: richtwert
+typ: brushless
+durchmesser: 36.0
+laenge: 53.0
+welle_d: 3.175
+welle_laenge: 15.0
+lochabstand: 25.0
+loch_gewinde: M3
+kv: 3000.0
+gewicht: 150
+notiz: Typischer Wert der 1:10-Klasse. Vor dem Druck am echten Teil nachmessen.

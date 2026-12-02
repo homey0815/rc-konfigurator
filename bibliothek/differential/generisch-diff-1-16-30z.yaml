@@ -1,0 +1,16 @@
+id: generisch-diff-1-16-30z
+name: Differential 1:16, Riemenscheibe 30 Z (2GT)
+hersteller: generisch
+massstab:
+- '1:16'
+quelle: richtwert
+breite: 30.0
+koerper_d: 22.0
+lager: kugellager-8x12x3-5
+riemenscheibe_zaehne: 30
+riemenscheibe_versatz: 7.0
+riemen_teilung: 2.0
+riemen_breite_max: 4.5
+gewicht: 15
+notiz: Grob abgeleiteter Wert für 1:16 – die Klasse ist kaum genormt. Unbedingt am echten Teil
+  nachmessen.

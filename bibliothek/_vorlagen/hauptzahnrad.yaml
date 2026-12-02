@@ -1,0 +1,14 @@
+# Vorlage: nach bibliothek/hauptzahnrad/<id>.yaml kopieren und ausfüllen. Alle Maße in mm.
+# quelle: datenblatt | gemessen | richtwert
+id: hersteller-modell-hauptzahnrad
+name: Hersteller Modell (hauptzahnrad)
+hersteller: Hersteller
+artikelnummer: '12345'
+massstab:
+- '1:10'
+quelle: gemessen
+modul: 0.397
+zaehne: 100
+breite: 4.0
+gewicht: 4
+beigetragen_von: Dein Name

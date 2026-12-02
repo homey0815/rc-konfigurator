@@ -1,0 +1,13 @@
+id: generisch-daempfer-1-16
+name: Öldämpfer 1:16
+hersteller: generisch
+massstab:
+- '1:16'
+quelle: richtwert
+laenge: 42.0
+hub: 11.0
+koerper_d: 11.0
+auge_bohrung: 2.0
+gewicht: 6
+notiz: Grob abgeleiteter Wert für 1:16 – die Klasse ist kaum genormt. Unbedingt am echten Teil
+  nachmessen.

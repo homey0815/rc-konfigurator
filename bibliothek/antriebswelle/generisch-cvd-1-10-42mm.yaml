@@ -1,0 +1,11 @@
+id: generisch-cvd-1-10-42mm
+name: CVD-Antriebswelle 1:10, 42 mm
+hersteller: generisch
+massstab:
+- '1:10'
+quelle: richtwert
+art: cvd
+laenge: 42.0
+ausgleich: 1.5
+gewicht: 10
+notiz: Typischer Wert der 1:10-Klasse. Vor dem Druck am echten Teil nachmessen.

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>RC-Konfigurator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect x=%223%22 y=%2212%22 width=%2226%22 height=%228%22 rx=%222%22 fill=%22%23c45f1a%22/%3E%3Ccircle cx=%229%22 cy=%2222%22 r=%225%22 fill=%22%23333%22/%3E%3Ccircle cx=%2223%22 cy=%2222%22 r=%225%22 fill=%22%23333%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="importmap">{ "imports": { "three": "/static/vendor/three.module.min.js" } }</script>
+</head>
+<body>
+  <header class="kopf">
+    <div class="marke">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="12" width="26" height="8" rx="2"/><circle cx="9" cy="22" r="5"/><circle cx="23" cy="22" r="5"/></svg>
+      <span>RC-Konfigurator</span>
+    </div>
+    <label class="projektname">Projekt
+      <input id="projektname" type="text" spellcheck="false" autocomplete="off">
+    </label>
+    <div class="kopf-aktionen">
+      <button id="btn-neu" class="leise" title="Mit den Vorgaben neu beginnen">Neu</button>
+      <select id="projektliste" title="Gespeichertes Projekt öffnen"><option value="">Öffnen …</option></select>
+      <button id="btn-speichern">Speichern</button>
+    </div>
+    <div id="status" class="status"></div>
+  </header>
+
+  <main class="layout">
+    <aside class="schritte" id="schritte">
+      <section class="schritt">
+        <h2><span class="nr">1</span>Grundparameter</h2>
+        <div id="s-grund"></div>
+      </section>
+      <section class="schritt">
+        <h2><span class="nr">2</span>Bauweise: kaufen oder drucken?</h2>
+        <div id="s-bauweise"></div>
+      </section>
+      <section class="schritt">
+        <h2><span class="nr">3</span>Kaufteile</h2>
+        <div id="s-kaufteile"></div>
+      </section>
+      <section class="schritt">
+        <h2><span class="nr">4</span>Räder</h2>
+        <div id="s-raeder"></div>
+      </section>
+    </aside>
+
+    <section class="arbeitsflaeche">
+      <div class="ansicht" id="ansicht">
+        <div class="ansicht-werkzeuge">
+          <div class="segment klein" id="kaufteil-modus" title="Kaufteile in der Vorschau">
+            <button data-modus="an" class="aktiv">Kaufteile</button>
+            <button data-modus="glas">Transparent</button>
+            <button data-modus="aus">Nur Druck</button>
+          </div>
+          <button id="btn-ansicht" class="leise klein">Ansicht zurücksetzen</button>
+        </div>
+        <div class="ansicht-info" id="ansicht-info"></div>
+        <div class="lade" id="lade"><div class="kreis"></div><span>Wird berechnet …</span></div>
+        <div class="fehlerbanner" id="fehlerbanner"></div>
+      </div>
+
+      <div class="unten">
+        <nav class="reiter" id="reiter">
+          <button data-reiter="druck" class="aktiv">Druckteile &amp; Export</button>
+          <button data-reiter="kauf">Einkaufsliste</button>
+          <button data-reiter="pruefung">Prüfung <span class="zaehler" id="zaehler-pruefung"></span></button>
+          <button data-reiter="kennwerte">Kennwerte</button>
+        </nav>
+        <div class="reiterinhalt" id="r-druck"></div>
+        <div class="reiterinhalt" id="r-kauf" hidden></div>
+        <div class="reiterinhalt" id="r-pruefung" hidden></div>
+        <div class="reiterinhalt" id="r-kennwerte" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

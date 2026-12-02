@@ -1,0 +1,15 @@
+# Vorlage: nach bibliothek/felge/<id>.yaml kopieren und ausfüllen. Alle Maße in mm.
+# quelle: datenblatt | gemessen | richtwert
+id: hersteller-modell-felge
+name: Hersteller Modell (felge)
+hersteller: Hersteller
+artikelnummer: '12345'
+massstab:
+- '1:16'
+quelle: gemessen
+sitz_durchmesser: 32.0
+breite: 18.0
+einpresstiefe: 2.0
+mitnehmer_sw: 7.0
+gewicht: 5
+beigetragen_von: Dein Name

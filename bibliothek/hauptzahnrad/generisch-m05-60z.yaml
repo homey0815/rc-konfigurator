@@ -1,0 +1,12 @@
+id: generisch-m05-60z
+name: Hauptzahnrad Modul 0,5, 60 Zähne
+hersteller: generisch
+massstab:
+- '1:16'
+quelle: richtwert
+modul: 0.5
+zaehne: 60
+breite: 3.0
+gewicht: 2
+notiz: Grob abgeleiteter Wert für 1:16 – die Klasse ist kaum genormt. Unbedingt am echten Teil
+  nachmessen.

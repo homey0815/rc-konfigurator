@@ -1,0 +1,15 @@
+# Vorlage: nach bibliothek/ritzel/<id>.yaml kopieren und ausfüllen. Alle Maße in mm.
+# quelle: datenblatt | gemessen | richtwert
+id: hersteller-modell-ritzel
+name: Hersteller Modell (ritzel)
+hersteller: Hersteller
+artikelnummer: '12345'
+massstab:
+- '1:10'
+quelle: gemessen
+modul: 0.397
+zaehne: 24
+bohrung: 3.175
+breite: 5.0
+gewicht: 3
+beigetragen_von: Dein Name

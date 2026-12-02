@@ -1,0 +1,12 @@
+id: generisch-regler-1-10
+name: Fahrtregler 1:10 (Standardgröße)
+hersteller: generisch
+massstab:
+- '1:10'
+quelle: richtwert
+laenge: 35.0
+breite: 30.0
+hoehe: 20.0
+zellen_max: 3
+gewicht: 50
+notiz: Typischer Wert der 1:10-Klasse. Vor dem Druck am echten Teil nachmessen.

@@ -1,0 +1,12 @@
+id: generisch-64dp-24z
+name: Ritzel 64DP, 24 Zähne
+hersteller: generisch
+massstab:
+- '1:10'
+quelle: richtwert
+modul: 0.397
+zaehne: 24
+bohrung: 3.175
+breite: 5.0
+gewicht: 3
+notiz: Typischer Wert der 1:10-Klasse. Vor dem Druck am echten Teil nachmessen.

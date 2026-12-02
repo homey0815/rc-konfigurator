@@ -20,7 +20,7 @@ from typing import TypeVar
 import yaml
 from pydantic import ValidationError
 
-from .modelle import KATEGORIEN, Druckprofil, Kaufteil
+from .modelle import KATEGORIEN, ROLLEN, Druckprofil, Kaufteil, MassstabVorgabe
 
 T = TypeVar("T", bound=Kaufteil)
 
@@ -76,6 +76,7 @@ class Bibliothek:
     wurzel: Path
     teile: dict[str, dict[str, Kaufteil]] = field(default_factory=dict)
     profile: dict[str, Druckprofil] = field(default_factory=dict)
+    vorgaben: dict[str, MassstabVorgabe] = field(default_factory=dict)
     fehler: list[Fehler] = field(default_factory=list)
 
     # ------------------------------------------------------------------ Laden
@@ -85,6 +86,8 @@ class Bibliothek:
         bib = cls(wurzel=wurzel)
         bib._kaufteile_laden()
         bib._profile_laden()
+        bib._vorgaben_laden()
+        bib._referenzen_pruefen()
         return bib
 
     def _kaufteile_laden(self) -> None:
@@ -145,7 +148,58 @@ class Bibliothek:
                 continue
             self.profile[profil.id] = profil
 
+    def _vorgaben_laden(self) -> None:
+        ordner = self.wurzel / "vorgaben"
+        if not ordner.is_dir():
+            return
+        for datei in sorted(ordner.glob("*.y*ml")):
+            try:
+                v = MassstabVorgabe.model_validate(_yaml_lesen(datei))
+            except ValidationError as e:
+                self.fehler.append(Fehler(datei, _pydantic_meldung(e)))
+                continue
+            except Exception as e:
+                self.fehler.append(Fehler(datei, str(e)))
+                continue
+            if v.schluessel != datei.stem:
+                self.fehler.append(Fehler(datei, f"Dateiname muss '{v.schluessel}.yaml' sein"))
+                continue
+            for rolle, teil_id in v.kaufteile.items():
+                kat = ROLLEN.get(rolle)
+                if kat is None:
+                    self.fehler.append(Fehler(datei, f"Unbekannte Rolle '{rolle}'"))
+                elif teil_id not in self.teile.get(kat, {}):
+                    self.fehler.append(
+                        Fehler(datei, f"Vorauswahl {rolle}: '{teil_id}' fehlt in bibliothek/{kat}")
+                    )
+            self.vorgaben[v.massstab] = v
+
+    def _referenzen_pruefen(self) -> None:
+        for kat, teile in self.teile.items():
+            for teil in list(teile.values()):
+                for feld, ziel in type(teil).REFERENZEN.items():
+                    wert = getattr(teil, feld)
+                    if wert not in self.teile.get(ziel, {}):
+                        datei = self.wurzel / "bibliothek" / kat / f"{teil.id}.yaml"
+                        self.fehler.append(
+                            Fehler(datei, f"{feld}: '{wert}' fehlt in bibliothek/{ziel}")
+                        )
+
     # --------------------------------------------------------------- Zugriff
+    def fuer_massstab(self, kategorie: str, massstab: str | None) -> list[Kaufteil]:
+        teile = list(self.teile.get(kategorie, {}).values())
+        if massstab:
+            teile = [t for t in teile if massstab in t.massstab]
+        return teile
+
+    def vorgabe(self, massstab: str) -> MassstabVorgabe:
+        try:
+            return self.vorgaben[massstab]
+        except KeyError:
+            raise KeyError(
+                f"Keine Vorgabe für Maßstab {massstab}. Vorhanden: {', '.join(self.vorgaben)}"
+            ) from None
+
     def teil(self, kategorie: str, teil_id: str, typ: type[T] | None = None) -> T:
         try:
             teil = self.teile[kategorie][teil_id]
@@ -170,7 +224,11 @@ def schemas_schreiben(ziel: Path) -> list[Path]:
     """JSON-Schemas für Editor-Validierung (VS Code YAML-Erweiterung) erzeugen."""
     ziel.mkdir(parents=True, exist_ok=True)
     geschrieben = []
-    modelle: dict[str, type] = {**KATEGORIEN, "druckprofil": Druckprofil}
+    modelle: dict[str, type] = {
+        **KATEGORIEN,
+        "druckprofil": Druckprofil,
+        "massstab": MassstabVorgabe,
+    }
     for name, modell in modelle.items():
         schema = modell.model_json_schema()
         schema["$schema"] = "http://json-schema.org/draft-07/schema#"

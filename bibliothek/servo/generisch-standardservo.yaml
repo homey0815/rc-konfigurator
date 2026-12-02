@@ -1,0 +1,14 @@
+id: generisch-standardservo
+name: Standardservo 40×20 mm
+hersteller: generisch
+massstab:
+- '1:10'
+quelle: richtwert
+laenge: 40.0
+breite: 20.0
+hoehe: 37.0
+laschen_lochabstand: 49.0
+laschen_hoehe: 26.0
+abtrieb_versatz: 10.0
+gewicht: 55
+notiz: Typischer Wert der 1:10-Klasse. Vor dem Druck am echten Teil nachmessen.

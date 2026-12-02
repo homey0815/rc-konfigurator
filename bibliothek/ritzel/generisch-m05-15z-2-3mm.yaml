@@ -1,0 +1,13 @@
+id: generisch-m05-15z-2-3mm
+name: Ritzel Modul 0,5, 15 Zähne, 2,3 mm
+hersteller: generisch
+massstab:
+- '1:16'
+quelle: richtwert
+modul: 0.5
+zaehne: 15
+bohrung: 2.3
+breite: 4.0
+gewicht: 1
+notiz: Grob abgeleiteter Wert für 1:16 – die Klasse ist kaum genormt. Unbedingt am echten Teil
+  nachmessen.

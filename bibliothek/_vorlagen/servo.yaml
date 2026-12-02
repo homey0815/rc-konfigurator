@@ -1,0 +1,17 @@
+# Vorlage: nach bibliothek/servo/<id>.yaml kopieren und ausfüllen. Alle Maße in mm.
+# quelle: datenblatt | gemessen | richtwert
+id: hersteller-modell-servo
+name: Hersteller Modell (servo)
+hersteller: Hersteller
+artikelnummer: '12345'
+massstab:
+- '1:16'
+quelle: gemessen
+laenge: 23.0
+breite: 12.2
+hoehe: 22.7
+laschen_lochabstand: 27.5
+laschen_hoehe: 15.5
+abtrieb_versatz: 6.0
+gewicht: 9
+beigetragen_von: Dein Name

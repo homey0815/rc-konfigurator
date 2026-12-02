@@ -1,0 +1,16 @@
+# Vorlage: nach bibliothek/akku/<id>.yaml kopieren und ausfüllen. Alle Maße in mm.
+# quelle: datenblatt | gemessen | richtwert
+id: hersteller-modell-akku
+name: Hersteller Modell (akku)
+hersteller: Hersteller
+artikelnummer: '12345'
+massstab:
+- '1:16'
+quelle: gemessen
+laenge: 70.0
+breite: 34.0
+hoehe: 15.0
+zellen: 2
+kapazitaet: 1100.0
+gewicht: 70
+beigetragen_von: Dein Name

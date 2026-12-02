@@ -1,0 +1,15 @@
+# Vorlage: nach bibliothek/regler/<id>.yaml kopieren und ausfüllen. Alle Maße in mm.
+# quelle: datenblatt | gemessen | richtwert
+id: hersteller-modell-regler
+name: Hersteller Modell (regler)
+hersteller: Hersteller
+artikelnummer: '12345'
+massstab:
+- '1:10'
+quelle: gemessen
+laenge: 35.0
+breite: 30.0
+hoehe: 20.0
+zellen_max: 3
+gewicht: 50
+beigetragen_von: Dein Name

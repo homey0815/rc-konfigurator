@@ -1,0 +1,12 @@
+id: generisch-tourenwagen-26mm-et3
+name: Tourenwagen-Felge 26 mm, ET 3 (generisch)
+hersteller: generisch
+massstab:
+- '1:10'
+quelle: richtwert
+sitz_durchmesser: 52.0
+breite: 26.0
+einpresstiefe: 3.0
+mitnehmer_sw: 12.0
+gewicht: 12
+notiz: Typischer Wert der 1:10-Klasse. Vor dem Druck am echten Teil nachmessen.

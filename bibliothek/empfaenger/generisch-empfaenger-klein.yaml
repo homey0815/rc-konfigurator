@@ -1,0 +1,12 @@
+id: generisch-empfaenger-klein
+name: Empfänger, kompakt
+hersteller: generisch
+massstab:
+- '1:10'
+- '1:16'
+quelle: richtwert
+laenge: 25.0
+breite: 20.0
+hoehe: 12.0
+gewicht: 8
+notiz: Typische Größe eines 2,4-GHz-Empfängers.

@@ -1,0 +1,11 @@
+id: generisch-64dp-100z
+name: Hauptzahnrad 64DP, 100 Zähne
+hersteller: generisch
+massstab:
+- '1:10'
+quelle: richtwert
+modul: 0.397
+zaehne: 100
+breite: 4.0
+gewicht: 4
+notiz: Typischer Wert der 1:10-Klasse. Vor dem Druck am echten Teil nachmessen.

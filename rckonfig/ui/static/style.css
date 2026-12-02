@@ -1,0 +1,159 @@
+:root {
+  --bg: #f4f2ee;
+  --panel: #ffffff;
+  --text: #1d2125;
+  --muted: #6a6f76;
+  --linie: #e3dfd8;
+  --akzent: #c45f1a;
+  --akzent-hell: #fbeee4;
+  --gut: #2f7d4f;
+  --warn: #a76a00;
+  --warn-bg: #fff6e0;
+  --fehler: #b3261e;
+  --fehler-bg: #fdecea;
+  --radius: 8px;
+  --schatten: 0 1px 2px rgba(0,0,0,.06), 0 2px 8px rgba(0,0,0,.04);
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  color: var(--text);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); }
+button, select, input { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+/* ---------------------------------------------------------------- Kopf */
+.kopf {
+  height: 56px; display: flex; align-items: center; gap: 20px; padding: 0 18px;
+  background: var(--panel); border-bottom: 1px solid var(--linie);
+}
+.marke { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 16px; letter-spacing: .2px; }
+.marke svg { width: 28px; height: 28px; fill: var(--akzent); }
+.projektname { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.projektname input { width: 220px; }
+.kopf-aktionen { display: flex; gap: 8px; }
+.status { margin-left: auto; color: var(--muted); font-size: 13px; }
+
+input[type=text], input[type=number], select {
+  border: 1px solid var(--linie); border-radius: 6px; padding: 6px 8px; background: #fff; min-width: 0;
+}
+input::placeholder { color: #a9a39a; }
+input:focus, select:focus { outline: 2px solid var(--akzent-hell); border-color: var(--akzent); }
+button {
+  border: 1px solid var(--akzent); background: var(--akzent); color: #fff; border-radius: 6px;
+  padding: 6px 14px; cursor: pointer; font-weight: 550;
+}
+button:hover { filter: brightness(1.05); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.leise { background: #fff; color: var(--text); border-color: var(--linie); font-weight: 500; }
+button.leise:hover { border-color: #c9c3b8; }
+button.klein { padding: 3px 10px; font-size: 12.5px; }
+
+/* ---------------------------------------------------------------- Layout */
+.layout { display: grid; grid-template-columns: 400px 1fr; height: calc(100% - 56px); }
+.layout > * { min-height: 0; }
+.schritte { overflow-y: auto; padding: 14px; border-right: 1px solid var(--linie); background: var(--bg); }
+.schritt { background: var(--panel); border: 1px solid var(--linie); border-radius: var(--radius); padding: 14px 16px 16px; margin-bottom: 12px; box-shadow: var(--schatten); }
+.schritt h2 { margin: 0 0 12px; font-size: 14.5px; display: flex; align-items: center; gap: 10px; }
+.nr { width: 22px; height: 22px; border-radius: 50%; background: var(--akzent); color: #fff; display: inline-grid; place-items: center; font-size: 12px; }
+.feld { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 8px; margin-bottom: 8px; }
+.feld > label { color: var(--muted); }
+.feld .einheit { display: flex; align-items: center; gap: 6px; }
+.feld .einheit input { width: 100%; }
+.feld .einheit span { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.hilfe { color: var(--muted); font-size: 12.5px; margin: 4px 0 10px; line-height: 1.45; }
+.zwischentitel { font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin: 14px 0 8px; }
+
+/* Karten zur Auswahl (Antrieb) */
+.karten { display: grid; gap: 6px; margin-bottom: 10px; }
+.karte { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--linie); border-radius: 6px; padding: 8px 10px; cursor: pointer; background: #fff; }
+.karte input { margin-top: 3px; accent-color: var(--akzent); }
+.karte b { display: block; font-weight: 600; }
+.karte small { color: var(--muted); }
+.karte.aktiv { border-color: var(--akzent); background: var(--akzent-hell); }
+.karte.aus { opacity: .5; cursor: not-allowed; }
+
+/* Segmentschalter */
+.segment { display: inline-flex; border: 1px solid var(--linie); border-radius: 6px; overflow: hidden; background: #fff; }
+.segment button { border: 0; border-radius: 0; background: transparent; color: var(--text); font-weight: 500; padding: 5px 12px; border-right: 1px solid var(--linie); }
+.segment button:last-child { border-right: 0; }
+.segment button.aktiv { background: var(--akzent); color: #fff; }
+.segment button:disabled { opacity: .4; }
+.segment.klein button { padding: 3px 10px; font-size: 12.5px; }
+.bauweise-zeile { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px dashed var(--linie); }
+.bauweise-zeile:last-of-type { border-bottom: 0; }
+.bauweise-zeile small { display: block; color: var(--muted); font-size: 12px; }
+.immer { color: var(--muted); font-size: 12.5px; line-height: 1.5; margin-top: 10px; }
+
+/* Kaufteile */
+.rolle { margin-bottom: 12px; }
+.rolle label { display: flex; justify-content: space-between; color: var(--muted); font-size: 12.5px; margin-bottom: 3px; }
+.rolle select { width: 100%; }
+.rolle .info { color: var(--muted); font-size: 12px; margin-top: 3px; }
+.abzeichen { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 10px; background: #eef0f2; color: var(--muted); margin-left: 6px; vertical-align: 1px; }
+.abzeichen.richtwert { background: var(--warn-bg); color: var(--warn); }
+.abzeichen.gemessen { background: #e7f4ec; color: var(--gut); }
+.abzeichen.datenblatt { background: #e8f0fb; color: #2456a6; }
+.schalter { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12.5px; margin-bottom: 12px; }
+.schalter input { accent-color: var(--akzent); }
+
+/* ---------------------------------------------------------------- Arbeitsfläche */
+.arbeitsflaeche { display: grid; grid-template-rows: minmax(260px, 1fr) minmax(220px, 42%); min-width: 0; height: 100%; overflow: hidden; }
+.ansicht { position: relative; background: radial-gradient(ellipse at 50% 30%, #ffffff 0%, #e9e6e0 75%); overflow: hidden; min-height: 0; }
+.ansicht canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.ansicht-werkzeuge { position: absolute; top: 12px; left: 12px; display: flex; gap: 8px; z-index: 2; }
+.ansicht-info { position: absolute; bottom: 12px; left: 12px; background: rgba(255,255,255,.92); border: 1px solid var(--linie); border-radius: 6px; padding: 5px 10px; font-size: 12.5px; z-index: 2; display: none; }
+.lade { position: absolute; inset: 0; display: none; place-items: center; z-index: 3; background: rgba(244,242,238,.35); }
+.lade.an { display: grid; }
+.lade span { margin-top: 56px; color: var(--muted); position: absolute; }
+.kreis { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--linie); border-top-color: var(--akzent); animation: dreh 0.9s linear infinite; }
+@keyframes dreh { to { transform: rotate(360deg); } }
+.fehlerbanner { position: absolute; top: 52px; left: 12px; right: 12px; background: var(--fehler-bg); border: 1px solid #f1b8b3; color: var(--fehler); border-radius: 6px; padding: 10px 12px; display: none; z-index: 2; }
+.fehlerbanner.an { display: block; }
+.fehlerbanner ul { margin: 4px 0 0; padding-left: 18px; }
+
+.unten { background: var(--panel); border-top: 1px solid var(--linie); display: flex; flex-direction: column; min-height: 0; }
+.reiter { display: flex; gap: 2px; padding: 0 12px; border-bottom: 1px solid var(--linie); }
+.reiter button { background: transparent; color: var(--muted); border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 12px; font-weight: 550; }
+.reiter button.aktiv { color: var(--text); border-bottom-color: var(--akzent); }
+.zaehler { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--warn-bg); color: var(--warn); font-size: 11.5px; }
+.zaehler.fehler { background: var(--fehler); color: #fff; }
+.zaehler:empty { display: none; }
+.reiterinhalt { overflow: auto; padding: 12px 16px; flex: 1; min-height: 0; }
+
+/* Tabellen */
+table { border-collapse: collapse; width: 100%; }
+th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .4px; padding: 6px 8px; border-bottom: 1px solid var(--linie); position: sticky; top: 0; background: var(--panel); }
+td { padding: 6px 8px; border-bottom: 1px solid #f0ede8; vertical-align: top; }
+tr.markiert td { background: var(--akzent-hell); }
+tr.klickbar { cursor: pointer; }
+td.zahl, th.zahl { text-align: right; white-space: nowrap; }
+td input[type=checkbox] { accent-color: var(--akzent); }
+.farbpunkt { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: 0; }
+.ok { color: var(--gut); }
+.nok { color: var(--fehler); font-weight: 600; }
+
+.druck-raster { display: grid; grid-template-columns: 1fr 320px; gap: 18px; }
+.exportbox { border: 1px solid var(--linie); border-radius: var(--radius); padding: 12px 14px; align-self: start; background: #fcfbf9; }
+.exportbox h3 { margin: 0 0 10px; font-size: 14px; }
+.exportbox .feld { grid-template-columns: 80px 1fr; }
+.formate { display: grid; gap: 4px; margin: 6px 0 12px; }
+.formate label { display: flex; gap: 8px; align-items: center; }
+.formate input { accent-color: var(--akzent); }
+.exportbox button.gross { width: 100%; padding: 9px; }
+.ergebnis { margin-top: 10px; font-size: 13px; line-height: 1.5; word-break: break-all; }
+.tabellenkopf { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.tabellenkopf .summe { margin-left: auto; color: var(--muted); font-size: 12.5px; }
+
+.liste-pruefung { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.liste-pruefung li { padding: 8px 10px; border-radius: 6px; background: var(--warn-bg); color: #5c3d00; }
+.liste-pruefung li.fehler { background: var(--fehler-bg); color: var(--fehler); }
+.liste-pruefung li.gut { background: #e7f4ec; color: var(--gut); }
+
+.kennwerte { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.kennwert { border: 1px solid var(--linie); border-radius: 6px; padding: 9px 12px; }
+.kennwert small { display: block; color: var(--muted); font-size: 12px; margin-bottom: 2px; }
+.kennwert b { font-weight: 600; }
+
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); background: #23272b; color: #fff; padding: 9px 16px; border-radius: 6px; opacity: 0; transition: all .25s; pointer-events: none; z-index: 10; }
+.toast.an { opacity: 1; transform: translateX(-50%); }

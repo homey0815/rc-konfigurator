@@ -8,6 +8,8 @@ status: unkalibriert
 spiel_sechskant: 0.15
 spiel_bohrung: 0.25
 min_wandstaerke: 1.2
+bauraum: [256, 256, 256]
+fuellgrad: 0.5
 notiz: >-
   Startwerte. Mit 'rckonfig toleranztest' den Kalibrierkörper drucken, mit
   echten Teilen probieren, beste Werte eintragen und status auf 'kalibriert'

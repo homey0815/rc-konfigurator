@@ -1,0 +1,13 @@
+id: generisch-2s-hardcase-5000
+name: LiPo 2S Hardcase 5000 mAh (Standardgröße)
+hersteller: generisch
+massstab:
+- '1:10'
+quelle: richtwert
+laenge: 139.0
+breite: 47.0
+hoehe: 25.0
+zellen: 2
+kapazitaet: 5000.0
+gewicht: 300
+notiz: Typischer Wert der 1:10-Klasse. Vor dem Druck am echten Teil nachmessen.

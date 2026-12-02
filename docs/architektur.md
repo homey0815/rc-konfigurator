@@ -6,46 +6,63 @@ Kaufteile legen Schnittstellen fest, und gedruckte Teile werden um diese
 Schnittstellen herum erzeugt. Die Berechnung läuft immer in dieselbe Richtung:
 
 ```
-Kaufteile (fest)  ->  abgeleitete Maße  ->  Druckteile  ->  Prüfungen  ->  Export
+Konfiguration ─► Auflösen ─► Layout ─► Druckteile ─► Prüfungen ─► Stückliste / Export
+ (Nutzerwahl)    (Vorgaben,   (alle Lagen   (Generatoren   (Kollision,
+                 Kaufteile,    und Maße)     in Fahrzeug-   Druckbett,
+                 Verträglich-                koordinaten)   Riemen …)
+                 keit)
 ```
 
-Beispiel Felge: Reifen → Wulstsitz/Breite → Felgenbett. Mitnehmer → Tasche und
-Achsbohrung. Druckprofil → Passungszugaben. Design → Speichen.
+## Ebenen
 
-## Drei Datenebenen
-
-| Ebene | Ort | Wer pflegt |
+| Ebene | Ort | Inhalt |
 |---|---|---|
-| Kaufteile | `bibliothek/<kategorie>/*.yaml` | alle, auch ohne Code |
-| Druckprofile | `profile/*.yaml` | jeder für seinen Drucker |
-| Konfigurationen | `konfigurationen/*.yaml` (bzw. später die Oberfläche) | Nutzer |
+| Kaufteil-Bibliothek | `bibliothek/`, `rckonfig/bibliothek/` | 16 Kategorien, Pydantic-Modelle, Querverweise (z. B. Diff → Lager) |
+| Maßstab-Vorgaben | `vorgaben/` | Grundmaße und Kaufteil-Vorauswahl je Rolle |
+| Druckprofile | `profile/` | Passungszugaben, Bauraum, Dichte |
+| Baugruppen | `rckonfig/fahrzeug/baugruppen.py` | erlaubte Bezugsarten (kaufen/drucken/ohne/geplant), Antriebsarten |
+| Konfiguration | `rckonfig/fahrzeug/konfig.py` | speichert nur Abweichungen von der Vorgabe; Auflösung + Verträglichkeitsprüfung |
+| Layout | `rckonfig/fahrzeug/layout.py` | sämtliche Fahrzeuglogik: Lagen, Riemenwahl, Platz für Akku/Servo/Elektronik |
+| Generatoren | `rckonfig/fahrzeug/teile.py`, `rckonfig/generatoren/` | bauen nur nach Layout-Zahlen, keine festen Fahrzeugmaße |
+| Aufbau | `rckonfig/fahrzeug/aufbau.py` | Instanzen, Druckausrichtung, Kaufteil-Körper, Kollisionen, Stückliste, Kennwerte |
+| Oberfläche | `rckonfig/ui/` | HTTP-Server auf 127.0.0.1, three.js lokal eingebunden |
 
-Die Schemas werden aus den Pydantic-Modellen erzeugt (`rckonfig bibliothek
-schema`). Ein Test stellt sicher, dass die eingecheckten Schemas aktuell sind.
+**Rollen** verbinden Fahrzeug und Bibliothek. Eine Rolle wie „Radlager“
+verweist auf eine Kategorie wie „lager“. Dieselbe Kategorie kann mehrere Rollen
+haben, etwa auch „Mittelwellenlager“.
 
 ## Konventionen
 
 - **Einheit:** mm.
-- **Ausrichtung:** Jedes Druckteil wird so erzeugt, wie es auf dem Druckbett
-  liegt (z = Druckrichtung). Der Generator ist für die stützfreie Druckbarkeit
-  verantwortlich, nicht der Nutzer.
-- **Passungen** stehen nie fest im Code, sondern kommen immer aus dem
-  Druckprofil.
-- **Prüfungen** unterscheiden zwei Fälle: Ein *Fehler* (`ValueError`) bricht ab,
-  wenn das Teil nicht funktionieren kann. Ein *Hinweis* meldet ein Risiko, das du
-  selbst beurteilen musst.
-- **Einpresstiefe:** Abstand Felgenmitte → Anlagefläche des Mitnehmers, positiv
-  nach außen (wie beim echten Auto).
+- **Fahrzeugkoordinaten:** X nach vorn, Y nach links, Z nach oben. Der Ursprung
+  liegt in der Mitte des Radstands am Boden.
+- **Referenzinstanz:** Fahrwerksteile werden für vorn links gebaut. Die anderen
+  Räder entstehen durch Spiegeln an XZ und Drehen um 180°. Daraus folgt, welche
+  Teile identisch sind (z. B. 4 × Querlenker, 2 × Achsschenkel A, 2 × B).
+- **Druckausrichtung** legt der Generator bzw. Aufbau fest. Der Nutzer muss
+  nichts drehen.
+- **Passungen** stehen nie im Code, sie kommen immer aus dem Druckprofil.
+- **Fehler und Hinweise:** `KonfigFehler` bedeutet, das Fahrzeug kann so nicht
+  gebaut werden, und alle Gründe werden auf einmal gemeldet. Ein Hinweis
+  beschreibt ein Risiko, das der Nutzer beurteilen muss.
+- **Einpresstiefe:** Abstand von der Felgenmitte zur Anlagefläche des
+  Mitnehmers, positiv nach außen.
 
-## Module: Stand und Plan
+## Stand und Plan
 
-- [x] Kaufteil-Bibliothek mit Prüfung und Editor-Schemas
-- [x] Druckprofile und Kalibrierkörper
-- [x] Felgen-Generator (Speichen, Lochscheibe, Vollscheibe)
-- [ ] Reifen-Generator (TPU-Reifen) – macht den Reifen vom Kaufteil zum Druckteil
-- [ ] Achsschenkel / C-Hub (Lager, Mitnehmer, Lenkhebel)
-- [ ] Querlenker, Dämpferbrücken
-- [ ] Chassisplatte mit Halterungen für Motor, Servo, Akku und Elektronik
-- [ ] Fahrzeug-Ebene: Radstand, Spur, Klasse → ruft die Module auf, Kollisions-
-      und Bauraumprüfung, Stückliste, Übersetzungsrechnung
-- [ ] Lokale Weboberfläche mit 3D-Vorschau
+- [x] Kaufteil-Bibliothek, 16 Kategorien, Vorlagen, Editor-Schemas, Querverweise
+- [x] Maßstab-Vorgaben 1:10 und 1:16 mit Vorauswahl
+- [x] Bezug kaufen/drucken je Baugruppe
+- [x] Heckantrieb und Allrad mit Riemen, automatische Riemenwahl
+- [x] Druckteile: Chassisplatte (mit Teilung), Bulkhead-Wangen und -Brücken,
+      Dämpferbrücken, Querlenker, Achsschenkel, Getriebeträger,
+      Mittelwellenbock, Riemenscheibe (ein-/zweispurig), Servo- und
+      Akkuhalter, Karosseriepfosten, Felgen, TPU-Reifen
+- [x] Kollisions- und Druckbettprüfung, Stückliste inkl. Normteile, Kennwerte
+- [x] Weboberfläche mit 3D-Vorschau, Teileauswahl, Export, Projekten
+- [ ] Lenkgeometrie: Ackermann, Lenkhebel / Servo-Saver, Lenkeinschlag prüfen
+- [ ] Kinematik: Federweg, Sturzkurve, Dämpferübersetzung
+- [ ] Kardanantrieb mit Kegelrad-Differentialen
+- [ ] Gedruckte Differentiale, Dämpfer, Zahnräder
+- [ ] Weitere Klassen: Buggy, Crawler (Starrachsen)
+- [ ] Festigkeitshinweise je Teil (Wandstärken unter Last)

@@ -1,0 +1,19 @@
+# Vorlage: nach bibliothek/motor/<id>.yaml kopieren und ausfüllen. Alle Maße in mm.
+# quelle: datenblatt | gemessen | richtwert
+id: hersteller-modell-motor
+name: Hersteller Modell (motor)
+hersteller: Hersteller
+artikelnummer: '12345'
+massstab:
+- '1:16'
+quelle: gemessen
+typ: brushed
+durchmesser: 24.4
+laenge: 30.5
+welle_d: 2.3
+welle_laenge: 10.0
+lochabstand: 17.0
+loch_gewinde: M2.5
+kv: 3500.0
+gewicht: 50
+beigetragen_von: Dein Name

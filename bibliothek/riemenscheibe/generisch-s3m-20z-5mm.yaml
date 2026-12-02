@@ -1,0 +1,12 @@
+id: generisch-s3m-20z-5mm
+name: Riemenscheibe S3M 20 Z, Bohrung 5 mm
+hersteller: generisch
+massstab:
+- '1:10'
+quelle: richtwert
+teilung: 3.0
+zaehne: 20
+breite: 7.0
+bohrung: 5.0
+gewicht: 4
+notiz: Typischer Wert der 1:10-Klasse. Vor dem Druck am echten Teil nachmessen.

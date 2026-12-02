@@ -1,0 +1,15 @@
+id: generisch-mikroservo-9g
+name: Mikroservo 9 g
+hersteller: generisch
+massstab:
+- '1:16'
+quelle: richtwert
+laenge: 23.0
+breite: 12.2
+hoehe: 22.7
+laschen_lochabstand: 27.5
+laschen_hoehe: 15.5
+abtrieb_versatz: 6.0
+gewicht: 9
+notiz: Grob abgeleiteter Wert für 1:16 – die Klasse ist kaum genormt. Unbedingt am echten Teil
+  nachmessen.

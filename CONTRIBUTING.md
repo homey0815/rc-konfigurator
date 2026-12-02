@@ -27,6 +27,30 @@ eingebunden.
   überschrieben. Lege lieber einen eigenen, gemessenen Eintrag daneben.
 - Bei Reifen ist `innendurchmesser` der Durchmesser am Wulstsitz, also das Maß,
   das die Felge außen haben muss.
+- Unter `massstab` trägst du alle Maßstäbe ein, in denen das Teil üblich ist.
+  Danach filtert die Oberfläche die Auswahllisten.
+- `gewicht` in Gramm ist freiwillig, verbessert aber die Gewichtsschätzung.
+
+### Kategorien und wichtige Felder
+
+| Kategorie | Worauf es ankommt |
+|---|---|
+| `reifen`, `felge` | Wulstsitz-Ø muss zueinander passen; Felge: Einpresstiefe und Mitnehmer-Schlüsselweite |
+| `mitnehmer` | Schlüsselweite, Dicke, Achsgewinde |
+| `lager` | innen × außen × breit |
+| `motor` | Gehäuse-Ø/-Länge, Wellen-Ø und -länge, Lochabstand, KV |
+| `ritzel`, `hauptzahnrad` | gleiches Modul; Ritzelbohrung = Motorwelle |
+| `differential` | Breite Abtrieb–Abtrieb, größter Ø, `lager` (verweist auf eine Lager-id), Riemenscheibe |
+| `riemen` | eine Reihe pro Profil und Breite, mit allen lieferbaren Zähnezahlen |
+| `antriebswelle` | Einbaulänge Diff-Abtrieb bis Achsschenkel |
+| `servo` | Laschen-Lochabstand und -Höhe, Abstand der Abtriebsachse zur Stirnseite |
+
+### Einen Maßstab hinzufügen
+
+Kopiere eine Datei aus `vorgaben/`, zum Beispiel `1-10.yaml` nach `1-12.yaml`,
+und passe Maße und Vorauswahl an. Die Vorauswahl verweist auf Teile-IDs, die
+es in der Bibliothek geben muss. `rckonfig bibliothek pruefen` meldet fehlende
+Teile.
 
 ## Eine neue Kategorie anlegen (Code)
 
@@ -36,6 +60,8 @@ eingebunden.
    anlegen.
 3. `rckonfig bibliothek schema` ausführen, damit die Editor-Schemas aktuell sind,
    und den Eintrag in `.vscode/settings.json` ergänzen.
+4. Soll das Fahrzeug die Kategorie nutzen: eine Rolle in `ROLLEN` eintragen und
+   sie in `rckonfig/fahrzeug/` verwenden.
 
 ## Ein neues Felgendesign anlegen (Code)
 

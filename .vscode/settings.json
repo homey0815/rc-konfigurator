@@ -1,8 +1,75 @@
 {
   "yaml.schemas": {
-    "./schema/reifen.schema.json": ["bibliothek/reifen/*.yaml", "bibliothek/_vorlagen/reifen.yaml"],
-    "./schema/mitnehmer.schema.json": ["bibliothek/mitnehmer/*.yaml", "bibliothek/_vorlagen/mitnehmer.yaml"],
-    "./schema/druckprofil.schema.json": ["profile/*.yaml"]
+    "./schema/reifen.schema.json": [
+      "bibliothek/reifen/*.yaml",
+      "bibliothek/_vorlagen/reifen.yaml"
+    ],
+    "./schema/felge.schema.json": [
+      "bibliothek/felge/*.yaml",
+      "bibliothek/_vorlagen/felge.yaml"
+    ],
+    "./schema/mitnehmer.schema.json": [
+      "bibliothek/mitnehmer/*.yaml",
+      "bibliothek/_vorlagen/mitnehmer.yaml"
+    ],
+    "./schema/lager.schema.json": [
+      "bibliothek/lager/*.yaml",
+      "bibliothek/_vorlagen/lager.yaml"
+    ],
+    "./schema/motor.schema.json": [
+      "bibliothek/motor/*.yaml",
+      "bibliothek/_vorlagen/motor.yaml"
+    ],
+    "./schema/ritzel.schema.json": [
+      "bibliothek/ritzel/*.yaml",
+      "bibliothek/_vorlagen/ritzel.yaml"
+    ],
+    "./schema/hauptzahnrad.schema.json": [
+      "bibliothek/hauptzahnrad/*.yaml",
+      "bibliothek/_vorlagen/hauptzahnrad.yaml"
+    ],
+    "./schema/regler.schema.json": [
+      "bibliothek/regler/*.yaml",
+      "bibliothek/_vorlagen/regler.yaml"
+    ],
+    "./schema/servo.schema.json": [
+      "bibliothek/servo/*.yaml",
+      "bibliothek/_vorlagen/servo.yaml"
+    ],
+    "./schema/akku.schema.json": [
+      "bibliothek/akku/*.yaml",
+      "bibliothek/_vorlagen/akku.yaml"
+    ],
+    "./schema/empfaenger.schema.json": [
+      "bibliothek/empfaenger/*.yaml",
+      "bibliothek/_vorlagen/empfaenger.yaml"
+    ],
+    "./schema/daempfer.schema.json": [
+      "bibliothek/daempfer/*.yaml",
+      "bibliothek/_vorlagen/daempfer.yaml"
+    ],
+    "./schema/differential.schema.json": [
+      "bibliothek/differential/*.yaml",
+      "bibliothek/_vorlagen/differential.yaml"
+    ],
+    "./schema/riemenscheibe.schema.json": [
+      "bibliothek/riemenscheibe/*.yaml",
+      "bibliothek/_vorlagen/riemenscheibe.yaml"
+    ],
+    "./schema/riemen.schema.json": [
+      "bibliothek/riemen/*.yaml",
+      "bibliothek/_vorlagen/riemen.yaml"
+    ],
+    "./schema/antriebswelle.schema.json": [
+      "bibliothek/antriebswelle/*.yaml",
+      "bibliothek/_vorlagen/antriebswelle.yaml"
+    ],
+    "./schema/druckprofil.schema.json": [
+      "profile/*.yaml"
+    ],
+    "./schema/massstab.schema.json": [
+      "vorgaben/*.yaml"
+    ]
   },
   "python.testing.pytestEnabled": true
 }

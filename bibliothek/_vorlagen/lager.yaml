@@ -1,0 +1,14 @@
+# Vorlage: nach bibliothek/lager/<id>.yaml kopieren und ausfüllen. Alle Maße in mm.
+# quelle: datenblatt | gemessen | richtwert
+id: hersteller-modell-lager
+name: Hersteller Modell (lager)
+hersteller: Hersteller
+artikelnummer: '12345'
+massstab:
+- '1:10'
+quelle: gemessen
+innen: 10.0
+aussen: 15.0
+breite: 4.0
+gewicht: 2.5
+beigetragen_von: Dein Name
