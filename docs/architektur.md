@@ -24,6 +24,9 @@ Konfiguration ─► Auflösen ─► Layout ─► Druckteile ─► Prüfungen
 | Konfiguration | `rckonfig/fahrzeug/konfig.py` | speichert nur Abweichungen von der Vorgabe; Auflösung + Verträglichkeitsprüfung |
 | Layout | `rckonfig/fahrzeug/layout.py` | sämtliche Fahrzeuglogik: Lagen, Riemenwahl, Platz für Akku/Servo/Elektronik, Höhe der Lenkung über den Riemen |
 | Lenkgeometrie | `rckonfig/fahrzeug/lenkung.py` | Draufsicht-Simulation Schieber → Spurstange → Lenkhebel, Ackermann-Auslegung, Wendekreis |
+| Kinematik | `rckonfig/fahrzeug/kinematik.py` | Frontansicht-Viergelenk, Federweg, Sturz, Bump-Steer (3D), Dämpferübersetzung |
+| Druckempfehlung | `rckonfig/fahrzeug/druckempfehlung.py` | Material/Wände/Füllung/Schicht je Druckteil |
+| Montage | `rckonfig/fahrzeug/montage.py` | Bauschritte mit zugeordneten Teilen (UI-Reiter, Markdown) |
 | Generatoren | `rckonfig/fahrzeug/teile.py`, `rckonfig/generatoren/` | bauen nur nach Layout-Zahlen, keine festen Fahrzeugmaße |
 | Aufbau | `rckonfig/fahrzeug/aufbau.py` | Instanzen, Druckausrichtung, Kaufteil-Körper, Kollisionen, Stückliste, Kennwerte |
 | Oberfläche | `rckonfig/ui/` | HTTP-Server auf 127.0.0.1, three.js lokal eingebunden |
@@ -47,6 +50,22 @@ Teile. Der Schieber wird dort mit einem Stift fixiert, die Spurstangen stellen
 die Vorspur ein. Die Lenkung liegt in der Höhe über den Riemen bzw. dem
 Differential; die Lenkhebel bekommen dafür einen Steg nach oben, damit die
 Spurstangen waagerecht bleiben.
+
+## Kinematik
+
+Eine Ecke wird in der Frontansicht als Viergelenk gerechnet: Querlenker
+(Drehachse innen), Achsschenkel (starr) und Sturzstange (fest an der
+Dämpferbrücke). Für jeden Querlenkerwinkel ergibt sich die Lage des
+Achsschenkels aus einem Kreisschnitt. Die Vorspur folgt aus der Bedingung, dass
+die Spurstange ihre Länge behält: der Achsschenkel dreht dafür um die Lenkachse.
+Das ist eine geschlossene Lösung `A·cos w + B·sin w = c`, dieselbe Form wie beim
+Lenkwinkel.
+
+Beim Auslegen werden der Spurstangen-Innenpunkt (Querlage am Schieber) und die
+Höhe des Kugelkopfs am Lenkhebel abwechselnd so gesucht, dass die größte
+Vorspuränderung im nutzbaren Federweg minimal wird. Gleichzeitig wird der
+Ackermann-Wert gehalten. Das mittlere Sturzstangen-Loch wird per Halbierung auf
+die Soll-Sturzänderung gelegt.
 
 ## Konventionen
 
@@ -79,7 +98,12 @@ Spurstangen waagerecht bleiben.
 - [x] Weboberfläche mit 3D-Vorschau, Teileauswahl, Export, Projekten
 - [x] Lenkung: Lenkführung + Lenkschieber (vorn lenkend, hinten als Vorspur fixiert),
       Lenkhebel mit Ackermann-Auslegung, Servohebel-Länge, Einlenk-Kollisionsprüfung
-- [ ] Kinematik: Federweg, Sturzkurve, Bump-Steer, Dämpferübersetzung
+- [x] Kinematik: Federweg, Sturzkurve (3 Löcher), Bump-Steer-Optimierung, Dämpferübersetzung
+- [x] Gewichtsverteilung und Schwerpunkt, Ausgleichsgewicht
+- [x] Druckempfehlungen je Teil, Montageanleitung, Projektvorlagen
+- [x] Allrad: Riemenpaar gemeinsam wählen
+- [ ] Bessere Dämpferübersetzung: breitere Querlenker mit Dämpferlasche vor der Brücke
+- [ ] Spannrolle für Allrad, wenn kein passendes Riemenpaar lieferbar ist
 - [ ] Kardanantrieb mit Kegelrad-Differentialen
 - [ ] Gedruckte Differentiale, Dämpfer, Zahnräder
 - [ ] Weitere Klassen: Buggy, Crawler (Starrachsen)

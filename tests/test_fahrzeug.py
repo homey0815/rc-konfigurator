@@ -108,9 +108,18 @@ def test_lenkung_kennwerte_und_teile(bib):
     assert any(p.bezeichnung.startswith("Spurstange vorn") for p in e.kaufliste)
 
 
-def test_zu_viel_einschlag_wird_als_anschlag_gemeldet(bib):
-    e = baue_fahrzeug(FahrzeugKonfig(lenkung={"einschlag": 45, "ackermann": 60}), bib)
-    assert any(h.startswith("Kollision beim Einlenken") for h in e.hinweise), e.hinweise
+def test_anschlag_beim_einlenken_wird_erkannt(bib):
+    """Ein Klotz neben dem Vorderrad muss als Anschlag gemeldet werden."""
+    from rckonfig.fahrzeug.aufbau import Druckteil, _einlenken
+    from rckonfig.geo import quader
+
+    e = baue_fahrzeug(FahrzeugKonfig(), bib)
+    L = e.layout
+    klotz = quader(L.x_v + L.R + 2, L.x_v + L.R + 12, L.spur / 2 - 20, L.spur / 2 - 5, 0, 40)
+    hindernis = Druckteil(id="klotz", name="Klotz", baugruppe="test", druck=klotz, instanzen=[klotz])
+    meldungen = _einlenken(L, e.druckteile + [hindernis], [])
+    assert any("Klotz" in m for m in meldungen), meldungen
+
 
 
 def test_schwerpunkt_kennwerte(bib):

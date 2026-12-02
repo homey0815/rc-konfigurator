@@ -145,11 +145,15 @@ def berechne_layout(a: Aufgeloest) -> Layout:
     d = t["daempfer"]
     L.daempfer = d
     # Dämpfer unten möglichst weit außen, aber mit Abstand zum (einlenkenden) Achsschenkel
-    L.y_s = min(L.y_i + 0.65 * (L.y_o - L.y_i), L.y_k_koerper - d.koerper_d / 2 - 2 * s - 0.5)
+    # Beim Einlenken überstreicht der Achsschenkel einen Kreis um den Achsschenkelstift
+    L.x_s_off = 3.5 * s  # Dämpferachse vor der Querlenkermitte (nach außen)
+    r_schwenk = math.hypot(L.k_x, L.y_o - L.y_k_koerper)
+    abstand = r_schwenk + d.koerper_d / 2 + 1 * s
+    y_frei = L.y_o - math.sqrt(max(abstand ** 2 - L.x_s_off ** 2, 0))
+    L.y_s = min(L.y_i + 0.65 * (L.y_o - L.y_i), L.y_k_koerper - d.koerper_d / 2 - 2 * s - 0.5, y_frei)
     if L.y_s < L.y_i + L.r_t + 2 * s:
         f.append("Dämpfer zu dick für die Querlenkerlänge – schlankere Dämpfer oder breitere Spur wählen")
     L.z_ls = L.z_l + 6 * s
-    L.x_s_off = 3.5 * s  # Dämpferachse vor der Querlenkermitte (nach außen)
     L.z_sh = L.z_ls + d.laenge - 0.3 * d.hub
     L.turm_t = 4 * s
     L.z_turm_top = L.z_sh + 6 * s
@@ -217,28 +221,53 @@ def berechne_layout(a: Aufgeloest) -> Layout:
         c = achsabstand_fuer(z * L.pt, L.d_diff, L.d_lp)
         if c_min <= c <= c_max:
             kandidaten.append((abs((L.x_h + c) - x_m_ziel), z, c))
+    L.z_riemen_v = None
     if not kandidaten:
         f.append(
             f"Kein lieferbarer Riemen der Reihe '{rm.name}' passt für den Hinterachsantrieb "
             f"(Achsabstand {c_min:.0f}–{c_max:.0f} mm)"
         )
         L.z_riemen_h, L.c_h = None, (c_min + c_max) / 2
-    else:
+        L.x_m = L.x_h + L.c_h
+    elif not a.vorn_angetrieben:
         _, L.z_riemen_h, L.c_h = min(kandidaten)
-    L.x_m = L.x_h + L.c_h
+        L.x_m = L.x_h + L.c_h
+    else:
+        # Allrad: beide Riemen als Paar wählen, sodass sie dieselbe Mittelwellenlage wollen
+        vorn = []
+        for z in rm.zaehne:
+            c = achsabstand_fuer(z * L.pt, L.d_diff, L.d_lp)
+            vorn.append((z, L.x_v - c))
+        bestes = None
+        for _, zh, ch in kandidaten:
+            xh = L.x_h + ch
+            for zv, xv in vorn:
+                if not (L.x_h + c_min <= xv <= L.x_h + c_max):
+                    continue
+                wert = abs(xh - xv) * 20 + abs((xh + xv) / 2 - x_m_ziel)
+                if bestes is None or wert < bestes[0]:
+                    bestes = (wert, zh, ch, zv, xh, xv)
+        if bestes is None:
+            _, L.z_riemen_h, L.c_h = min(kandidaten)
+            L.x_m = L.x_h + L.c_h
+        else:
+            _, L.z_riemen_h, _, L.z_riemen_v, xh, xv = bestes
+            L.x_m = (xh + xv) / 2
+            L.c_h = L.x_m - L.x_h
     L.x_mot = L.x_m - L.a_g
 
-    L.z_riemen_v = None
     if a.vorn_angetrieben:
         L.c_v = L.x_v - L.x_m
-        noetig = riemenlaenge(L.c_v, L.d_diff, L.d_lp)
-        z = min(rm.zaehne, key=lambda z: abs(z * L.pt - noetig))
-        L.z_riemen_v = z
-        L.riemen_v_abweichung = z * L.pt - noetig
-        if abs(L.riemen_v_abweichung) > 0.75:
+        if L.z_riemen_v is None:
+            noetig = riemenlaenge(L.c_v, L.d_diff, L.d_lp)
+            L.z_riemen_v = min(rm.zaehne, key=lambda z: abs(z * L.pt - noetig))
+        ab_v = L.z_riemen_v * L.pt - riemenlaenge(L.c_v, L.d_diff, L.d_lp)
+        ab_h = L.z_riemen_h * L.pt - riemenlaenge(L.c_h, L.d_diff, L.d_lp) if L.z_riemen_h else 0.0
+        L.riemen_v_abweichung = max(ab_v, ab_h, key=abs)
+        if abs(L.riemen_v_abweichung) > 0.6:
             L.hinweise.append(
-                f"Vorderer Riemen: nächste lieferbare Länge weicht {L.riemen_v_abweichung:+.1f} mm ab – "
-                "Spannrolle oder Langlöcher im Mittelwellenbock vorsehen"
+                f"Riemenpaar: Längen weichen bis {L.riemen_v_abweichung:+.1f} mm vom Ideal ab – "
+                "eine Spannrolle oder etwas Vorspannung ist nötig"
             )
         L.riemen_v_schraeg = math.degrees(math.atan2(L.y_r2 - L.y_r, L.c_v))
 

@@ -1,7 +1,0 @@
-name: beispiel-drift-1-16
-massstab: '1:16'
-antrieb: heck_riemen
-bezug:
-  reifen: drucken
-reifen:
-  profil: slick

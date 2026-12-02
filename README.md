@@ -23,8 +23,9 @@ Toleranztest und die Bibliotheksprüfung gibt es zusätzlich ein Konsolenmenü:
 
 ## So arbeitest du damit
 
-Links gehst du vier Schritte durch. Rechts siehst du sofort das ganze Fahrzeug
-in 3D.
+Links gehst du fünf Schritte durch. Rechts siehst du sofort das ganze Fahrzeug
+in 3D. Zum Einstieg öffnest du am besten eine Vorlage über *Öffnen …*:
+Tourenwagen mit Allrad, Drifter mit Heckantrieb oder 1:16 für Einsteiger.
 
 1. **Grundparameter:** Maßstab, Antrieb, Drucker. Bei einem Wechsel des
    Maßstabs werden die Kaufteile automatisch auf die Vorauswahl für diesen
@@ -37,22 +38,34 @@ in 3D.
    einem Haken siehst du auch die anderen. Riemenlängen und Antriebswellen
    wählt das Programm selbst passend aus.
 4. **Räder:** Felgendesign und Einpresstiefe, Reifenprofil.
-5. **Lenkung:** Soll-Einschlag, Ackermann-Anteil und Servoweg. Das Programm
-   legt den Winkel der Lenkhebel so aus, dass der gewünschte Ackermann-Wert
-   herauskommt, und berechnet die Länge des Servohebels (Servo-Saver). Es
-   prüft, ob Rad und Achsschenkel beim vollen Einschlag irgendwo anstoßen.
+5. **Lenkung & Fahrwerk:** Soll-Einschlag, Ackermann-Anteil, Servoweg und die
+   gewünschte Sturzänderung beim Einfedern. Das Programm legt den Winkel der
+   Lenkhebel so aus, dass der gewünschte Ackermann-Wert herauskommt, und
+   berechnet die Länge des Servohebels (Servo-Saver). Es wählt die Höhe der
+   Sturzstange und die Lage der Spurstangen so, dass sich die Vorspur beim
+   Federn kaum ändert (Bump-Steer). Außerdem prüft es, ob Rad und Achsschenkel
+   beim vollen Einschlag irgendwo anstoßen.
 
-Unten findest du vier Reiter:
+Unten findest du fünf Reiter:
 
 - **Druckteile & Export:** Per Häkchen wählst du, welche Teile du drucken
   willst, dann den Zielordner und die Formate. Mit „Alle Teile in einer 3MF“
   bekommst du alles in einer Datei für Bambu Studio, dort mit *Anordnen*
   verteilen. Ein Klick auf eine Zeile hebt das Teil in der 3D-Ansicht hervor.
+  Jede Zeile zeigt die empfohlene Druckeinstellung (Material, Wände, Füllung,
+  Schichthöhe).
 - **Einkaufsliste:** Kaufteile mit Herkunft der Maße, dazu Normteile wie
   Schrauben, Stifte und Gestänge mit berechneten Längen.
+- **Montage:** Schritt-für-Schritt-Anleitung. Die 3D-Ansicht blendet die Teile
+  des aktuellen Schritts hervorgehoben ein, spätere bleiben ausgeblendet.
 - **Prüfung:** Kollisionen, Hinweise und alles, was nicht zusammenpasst.
-- **Kennwerte:** Übersetzung, theoretische Höchstgeschwindigkeit, Gewicht,
-  Riemen.
+- **Kennwerte:** Übersetzung, theoretische Höchstgeschwindigkeit, Gewicht und
+  Gewichtsverteilung, Schwerpunkthöhe, Riemen, Lenkung, Federweg,
+  Dämpferübersetzung. Dazu ein Diagramm, wie sich Sturz und Vorspur über den
+  Federweg ändern.
+
+Der Export schreibt neben den Druckdateien immer `stueckliste.md`,
+`stueckliste.csv` (für Excel), `montageanleitung.md` und `projekt.yaml`.
 
 Mit *Speichern* landet das Projekt in `projekte/<name>.yaml`. Über *Öffnen*
 holst du es zurück. Zum Weitergeben an einen Freund schickst du einfach diese
@@ -74,6 +87,13 @@ Datei.
 - Lenkung: Ackermann, Einschlag innen und außen, Wendekreis, Servohebel. Dazu
   wird Rad und Achsschenkel schrittweise eingelenkt und gegen Querlenker,
   Dämpfer, Bulkhead und Lenkführung geprüft.
+- Fahrwerk: Federweg bis Dämpferanschlag und bis die Platte aufsetzt,
+  Dämpferübersetzung, Sturzänderung für alle drei Löcher der Sturzstange,
+  Bump-Steer, empfohlene Ausfederbegrenzung.
+- Gewicht: Verteilung vorn/hinten und links/rechts, bei Schieflage mit
+  Vorschlag für ein Ausgleichsgewicht.
+- Allrad: Vorderer und hinterer Riemen werden als Paar gewählt, sodass beide
+  zur selben Lage der Mittelwelle passen.
 
 ### So funktioniert die Lenkung
 
@@ -88,16 +108,28 @@ mit einem Stift durch das mittlere Loch festgesetzt, und die Spurstangen
 stellen die Vorspur ein. So gibt es nur zwei verschiedene Lenkteile. Führung
 und Lenkhebel liegen so hoch, dass die Riemen darunter durchlaufen.
 
-## Ehrlicher Stand (0.3)
+### So funktioniert das Fahrwerk
+
+Vorn wie hinten: unten ein Querlenker, oben eine einstellbare Sturzstange zur
+Dämpferbrücke. Die Brücke hat drei Löcher für die Sturzstange. Das mittlere
+ergibt die gewünschte Sturzänderung, die anderen etwas mehr bzw. weniger, für
+spätere Abstimmung. Die Spurstangen sitzen dort, wo sie beim Einfedern
+denselben Bogen beschreiben wie der Lenkhebel. So bleibt die Vorspur beim
+Federn praktisch konstant (1:10: unter 0,1°).
+
+## Ehrlicher Stand (0.4)
 
 - **Alle Maße in der Bibliothek sind generische Richtwerte.** Sie sind keine
   Herstellerangaben. Bevor du druckst, miss deine echten Teile nach und lege sie
   als eigene Einträge an, siehe [CONTRIBUTING.md](CONTRIBUTING.md). Für 1:16
   sind die Werte nur grob abgeleitet.
-- **Die Geometrie ist ein erster, schlüssiger Entwurf und nicht fahrerprobt.**
-  Die Lenkung wird in der Draufsicht berechnet. Federwege, Sturzkurve,
-  Bump-Steer und Festigkeit sind noch nicht berechnet. Das Programm weist bei
-  jedem Fahrzeug darauf hin.
+- **Die Geometrie ist ein schlüssiger Entwurf, aber nicht fahrerprobt.**
+  Lenkung und Kinematik sind starr gerechnet, also ohne Spiel und
+  Nachgiebigkeit. Die Festigkeit der Teile ist nicht berechnet; die
+  Druckempfehlungen sind Erfahrungswerte.
+- **Die Dämpferübersetzung ist klein (ca. 0,37 in 1:10).** Der Dämpfer muss
+  innen am Querlenker sitzen, damit der einlenkende Achsschenkel ihn nicht
+  trifft. Das gleichen weichere Federn aus, das Programm nennt den Faktor.
 - **Das Druckprofil ist unkalibriert, bis du den Toleranztest gemacht hast**
   (`konsole.bat` → Toleranztest).
 - **Noch nicht gebaut:** Kardanantrieb sowie gedruckte Differentiale und
@@ -110,8 +142,8 @@ und Lenkhebel liegen so hoch, dass die Riemen darunter durchlaufen.
 ```powershell
 .venv\Scripts\activate
 rckonfig ui                                   # Oberfläche
-rckonfig fahrzeug projekte\beispiel-tourenwagen.yaml --formate 3mf,sammel
-rckonfig fahrzeug projekte\beispiel-drift-1-16.yaml --nur querlenker,felge
+rckonfig fahrzeug projekte\vorlage-tourenwagen-allrad.yaml --formate 3mf,sammel
+rckonfig fahrzeug projekte\vorlage-1-16-einsteiger.yaml --nur querlenker,felge
 rckonfig felge konfigurationen\felge_tourenwagen_5speichen.yaml
 rckonfig toleranztest --mitnehmer generisch-sechskant-12mm-5mm --profil x2d-petg-04
 rckonfig bibliothek pruefen

@@ -1,0 +1,8 @@
+name: vorlage-tourenwagen-allrad
+massstab: '1:10'
+antrieb: allrad_riemen
+felge:
+  einpresstiefe: 3.0
+  design: {typ: speichen, anzahl: 5, breite: 5.0, breite_aussen: 7.0}
+lenkung: {einschlag: 30, ackermann: 100, servo_weg: 35}
+fahrwerk: {sturz_aenderung: -1.0}

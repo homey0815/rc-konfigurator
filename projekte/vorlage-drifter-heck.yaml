@@ -1,0 +1,10 @@
+name: vorlage-drifter-heck
+massstab: '1:10'
+antrieb: heck_riemen
+kaufteile:
+  reifen: generisch-drift-26mm-hartplastik
+felge:
+  einpresstiefe: 3.0
+  design: {typ: speichen, anzahl: 10, breite: 2.4, breite_aussen: 3.6}
+lenkung: {einschlag: 36, ackermann: 40, servo_weg: 40}
+fahrwerk: {sturz_aenderung: -1.5}

@@ -1,0 +1,5 @@
+name: vorlage-1-16-einsteiger
+massstab: '1:16'
+antrieb: heck_riemen
+bezug: {reifen: drucken}
+reifen: {profil: rillen, rillen: 3}

@@ -260,9 +260,10 @@ def analysiere(e: Ecke) -> KinematikErgebnis:
             f"Ausfedern mit Droop-Schrauben auf ca. {aus_nutz:.1f} mm begrenzen "
             f"(Dämpfer erlaubt {aus:.1f} mm) – sonst werden Sturz- und Spuränderung groß"
         )
-    if uebersetzung < 0.4:
+    if uebersetzung < 0.45:
         hinweise.append(
-            f"Dämpferübersetzung nur {uebersetzung:.2f}: der Dämpfer arbeitet wenig – unten weiter außen anlenken"
+            f"Dämpferübersetzung {uebersetzung:.2f} (üblich 0,5–0,7): weichere Federn und dünneres Dämpferöl "
+            "verwenden, etwa Faktor {:.1f} weicher als für Standard-Chassis".format((0.6 / uebersetzung) ** 2)
         )
     return KinematikErgebnis(kurve=kurve, ein=ein, aus=aus, ein_nutz=ein_nutz, aus_nutz=aus_nutz,
                              uebersetzung=uebersetzung,
