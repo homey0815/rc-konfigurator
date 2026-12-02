@@ -1,0 +1,14 @@
+id: x2d-petg-04
+name: Bambu Lab X2D, PETG, 0,4-mm-Düse
+drucker: Bambu Lab X2D
+duese: 0.4
+material: PETG
+dichte: 1.27
+status: unkalibriert
+spiel_sechskant: 0.15
+spiel_bohrung: 0.25
+min_wandstaerke: 1.2
+notiz: >-
+  Startwerte. Mit 'rckonfig toleranztest' den Kalibrierkörper drucken, mit
+  echten Teilen probieren, beste Werte eintragen und status auf 'kalibriert'
+  setzen.

@@ -1,0 +1,14 @@
+id: generisch-sechskant-12mm-5mm
+name: 12-mm-Sechskant-Mitnehmer, 5 mm dick (generisch)
+hersteller: generisch
+massstab: ["1:10"]
+quelle: richtwert
+form: sechskant
+schluesselweite: 12.0
+dicke: 5.0
+achse_gewinde: M4
+achse_durchmesser: 4.0
+radmutter_schluesselweite: 7.0
+notiz: >-
+  1:10-Standard für Tourenwagen und Drifter. Die Dicke bestimmt zusammen mit
+  der Einpresstiefe die Spurbreite.

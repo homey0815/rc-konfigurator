@@ -1,0 +1,12 @@
+# Filigrane 10-Speichen-Felge für Drift-Reifen, tiefes Bett (negative ET)
+name: drift_10speichen_et-3
+reifen: generisch-drift-26mm-hartplastik
+mitnehmer: generisch-sechskant-12mm-6mm
+druckprofil: x2d-petg-04
+einpresstiefe: -3.0
+design:
+  typ: speichen
+  anzahl: 10
+  breite: 2.4
+  breite_aussen: 3.6
+design_tiefe: 3.5

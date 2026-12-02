@@ -1,0 +1,8 @@
+{
+  "yaml.schemas": {
+    "./schema/reifen.schema.json": ["bibliothek/reifen/*.yaml", "bibliothek/_vorlagen/reifen.yaml"],
+    "./schema/mitnehmer.schema.json": ["bibliothek/mitnehmer/*.yaml", "bibliothek/_vorlagen/mitnehmer.yaml"],
+    "./schema/druckprofil.schema.json": ["profile/*.yaml"]
+  },
+  "python.testing.pytestEnabled": true
+}

@@ -1,0 +1,15 @@
+# Vorlage: Datei nach bibliothek/reifen/<id>.yaml kopieren und ausfüllen.
+# Alle Maße in mm. Bitte ehrlich angeben, woher die Werte stammen (quelle).
+id: hersteller-modell-breite
+name: Hersteller Modell 26 mm
+hersteller: Hersteller
+artikelnummer: "12345"
+massstab: ["1:10"]
+quelle: gemessen          # datenblatt | gemessen | richtwert
+beigetragen_von: Dein Name
+befestigung: kleben       # kleben | aufziehen | beadlock
+einlage: Schaum
+aussendurchmesser: 64.0
+breite: 26.0
+innendurchmesser: 52.0    # Durchmesser am Wulstsitz
+notiz: Gemessen mit Messschieber, Mittelwert aus 4 Reifen.

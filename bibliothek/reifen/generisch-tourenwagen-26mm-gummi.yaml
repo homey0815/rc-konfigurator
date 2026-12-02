@@ -1,0 +1,13 @@
+id: generisch-tourenwagen-26mm-gummi
+name: Tourenwagen-Gummireifen 26 mm (generisch)
+hersteller: generisch
+massstab: ["1:10"]
+quelle: richtwert
+befestigung: kleben
+einlage: Schaum
+aussendurchmesser: 64.0
+breite: 26.0
+innendurchmesser: 52.0
+notiz: >-
+  Typische Maße der 1:10-Tourenwagenklasse. Vor dem ersten Druck am echten
+  Reifen nachmessen und als eigenen Eintrag mit quelle 'gemessen' anlegen.

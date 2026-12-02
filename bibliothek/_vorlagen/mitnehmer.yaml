@@ -1,0 +1,14 @@
+# Vorlage: Datei nach bibliothek/mitnehmer/<id>.yaml kopieren und ausfüllen.
+id: hersteller-sechskant-12mm-5mm
+name: Hersteller Sechskant 12 mm × 5 mm
+hersteller: Hersteller
+artikelnummer: "12345"
+massstab: ["1:10"]
+quelle: gemessen
+beigetragen_von: Dein Name
+form: sechskant
+schluesselweite: 12.0
+dicke: 5.0
+achse_gewinde: M4
+achse_durchmesser: 4.0
+radmutter_schluesselweite: 7.0

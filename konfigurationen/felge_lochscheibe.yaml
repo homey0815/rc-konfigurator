@@ -1,0 +1,9 @@
+# Robuste Lochscheibe, gut für erste Tests
+name: lochscheibe_et0
+reifen: generisch-tourenwagen-26mm-gummi
+mitnehmer: generisch-sechskant-12mm-5mm
+druckprofil: x2d-petg-04
+einpresstiefe: 0.0
+design:
+  typ: lochscheibe
+  anzahl: 6

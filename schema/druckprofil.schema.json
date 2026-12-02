@@ -1,0 +1,95 @@
+{
+  "additionalProperties": false,
+  "description": "Drucker + Düse + Material, mit den gemessenen Passungszugaben.\n\nDie Zugaben werden auf das Nennmaß aufgeschlagen (Durchmesser bzw.\nSchlüsselweite), nicht pro Seite.",
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "id": {
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "title": "Id",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "drucker": {
+      "title": "Drucker",
+      "type": "string"
+    },
+    "duese": {
+      "description": "mm",
+      "exclusiveMinimum": 0,
+      "title": "Duese",
+      "type": "number"
+    },
+    "material": {
+      "title": "Material",
+      "type": "string"
+    },
+    "dichte": {
+      "description": "g/cm³, für Gewichtsschätzung",
+      "exclusiveMinimum": 0,
+      "title": "Dichte",
+      "type": "number"
+    },
+    "status": {
+      "description": "Erst nach dem Toleranztest auf 'kalibriert' setzen",
+      "enum": [
+        "unkalibriert",
+        "kalibriert"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "spiel_sechskant": {
+      "description": "mm Zugabe auf die Schlüsselweite für Sechskant-Taschen",
+      "minimum": 0,
+      "title": "Spiel Sechskant",
+      "type": "number"
+    },
+    "spiel_bohrung": {
+      "description": "mm Zugabe auf Bohrungsdurchmesser",
+      "minimum": 0,
+      "title": "Spiel Bohrung",
+      "type": "number"
+    },
+    "min_wandstaerke": {
+      "description": "mm",
+      "exclusiveMinimum": 0,
+      "title": "Min Wandstaerke",
+      "type": "number"
+    },
+    "notiz": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Notiz"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "drucker",
+    "duese",
+    "material",
+    "dichte",
+    "status",
+    "spiel_sechskant",
+    "spiel_bohrung",
+    "min_wandstaerke"
+  ],
+  "title": "Druckprofil",
+  "type": "object",
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

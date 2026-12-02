@@ -1,0 +1,11 @@
+# Klassische 5-Speichen-Felge für 1:10-Tourenwagen
+name: tourenwagen_5speichen_et3
+reifen: generisch-tourenwagen-26mm-gummi
+mitnehmer: generisch-sechskant-12mm-5mm
+druckprofil: x2d-petg-04
+einpresstiefe: 3.0          # mm, positiv = Rad sitzt weiter innen
+design:
+  typ: speichen
+  anzahl: 5
+  breite: 5.0
+  breite_aussen: 7.0        # konisch nach außen

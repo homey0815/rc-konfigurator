@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rckonfig"
+version = "0.1.0"
+description = "Konfigurator für selbstgebaute RC-Chassis aus 3D-Druckteilen um vorgewählte Kaufteile"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "build123d>=0.9",
+    "pydantic>=2.5",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+vorschau = ["ocp_vscode"]
+
+[project.scripts]
+rckonfig = "rckonfig.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["rckonfig*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

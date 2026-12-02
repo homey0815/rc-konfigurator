@@ -1,0 +1,147 @@
+{
+  "$defs": {
+    "Quelle": {
+      "description": "Woher stammen die Maße? Wichtig, sobald andere Leute beitragen.",
+      "enum": [
+        "datenblatt",
+        "gemessen",
+        "richtwert"
+      ],
+      "title": "Quelle",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Radmitnehmer (z. B. 12-mm-Sechskant) inklusive Achsende und Radmutter.",
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "description": "Version des Datenformats",
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "id": {
+      "description": "Eindeutige Kennung, nur a-z, 0-9 und Bindestrich. Muss dem Dateinamen entsprechen.",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "title": "Id",
+      "type": "string"
+    },
+    "name": {
+      "description": "Lesbarer Name",
+      "minLength": 3,
+      "title": "Name",
+      "type": "string"
+    },
+    "hersteller": {
+      "default": "generisch",
+      "description": "Hersteller oder 'generisch'",
+      "title": "Hersteller",
+      "type": "string"
+    },
+    "artikelnummer": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Artikelnummer"
+    },
+    "massstab": {
+      "description": "Maßstäbe, für die das Teil üblich ist, z. B. ['1:10']",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Massstab",
+      "type": "array"
+    },
+    "quelle": {
+      "$ref": "#/$defs/Quelle",
+      "description": "datenblatt | gemessen | richtwert"
+    },
+    "beigetragen_von": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Beigetragen Von"
+    },
+    "notiz": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Notiz"
+    },
+    "kategorie": {
+      "const": "mitnehmer",
+      "default": "mitnehmer",
+      "title": "Kategorie",
+      "type": "string"
+    },
+    "form": {
+      "const": "sechskant",
+      "default": "sechskant",
+      "title": "Form",
+      "type": "string"
+    },
+    "schluesselweite": {
+      "description": "mm, Maß über die Flächen",
+      "exclusiveMinimum": 0,
+      "title": "Schluesselweite",
+      "type": "number"
+    },
+    "dicke": {
+      "description": "mm, Länge in Achsrichtung",
+      "exclusiveMinimum": 0,
+      "title": "Dicke",
+      "type": "number"
+    },
+    "achse_gewinde": {
+      "description": "Gewinde am Achsende, z. B. 'M4'",
+      "title": "Achse Gewinde",
+      "type": "string"
+    },
+    "achse_durchmesser": {
+      "description": "mm, Nenndurchmesser des Achsendes",
+      "exclusiveMinimum": 0,
+      "title": "Achse Durchmesser",
+      "type": "number"
+    },
+    "radmutter_schluesselweite": {
+      "description": "mm",
+      "exclusiveMinimum": 0,
+      "title": "Radmutter Schluesselweite",
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "massstab",
+    "quelle",
+    "schluesselweite",
+    "dicke",
+    "achse_gewinde",
+    "achse_durchmesser",
+    "radmutter_schluesselweite"
+  ],
+  "title": "Mitnehmer",
+  "type": "object",
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
