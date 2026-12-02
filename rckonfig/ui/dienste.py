@@ -138,6 +138,10 @@ class Dienste:
                 for d in ergebnis.druckteile
             ],
             "kaufliste": [p.__dict__ for p in ergebnis.kaufliste],
+            "kinematik": [
+                [round(p.federweg, 2), round(p.sturz, 3), round(p.vorspur, 3)]
+                for p in ergebnis.layout.kinematik.kurve
+            ],
             "vorschau": index,
         }
 

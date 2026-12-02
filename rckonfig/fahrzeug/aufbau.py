@@ -354,7 +354,7 @@ def baue_fahrzeug(konfig: FahrzeugKonfig, bib: Bibliothek) -> Ergebnis:
 
     # Gestänge (nur Vorschau und Längen für die Stückliste)
     gestaenge: list[tuple[str, float]] = []
-    z_kugel = L.z_lenk_oben + 3 * s
+    z_kugel = L.z_kugel
     hx, hy = L.lenkhebel
     for sy in (1, -1):
         for sx in (1, -1):
@@ -362,7 +362,7 @@ def baue_fahrzeug(konfig: FahrzeugKonfig, bib: Bibliothek) -> Ergebnis:
             turm = (sx * (L.x_v + L.Db / 2 + L.turm_t + 2 * s), sy * (L.Wb / 2 + 3 * s), L.z_sturz)
             gestaenge.append(("Sturzstange", abstand(oben, turm)))
             kauf(f"sturz-{sx}-{sy}", "Sturzstange", stab(oben, turm, 1.2 * s), "#566573", pruefen=False)
-            aussen_p = (sx * hx, sy * hy, z_kugel)
+            aussen_p = (sx * hx, sy * hy, L.z_hebel_kugel)
             innen_p = (sx * L.lk_x, sy * L.y_B, z_kugel)
             name = "Spurstange vorn" if sx > 0 else "Spurstange hinten"
             gestaenge.append((name, abstand(aussen_p, innen_p)))
@@ -433,10 +433,24 @@ def baue_fahrzeug(konfig: FahrzeugKonfig, bib: Bibliothek) -> Ergebnis:
     kennwerte["Wendekreis (Durchmesser)"] = f"ca. {lk.wendekreis:.2f} m"
     kennwerte["Servohebel"] = f"Kugelkopf {L.servohebel:.1f} mm von der Servoachse"
     kennwerte["Lenkschieberweg"] = f"± {lk.weg:.1f} mm"
+    km = L.kinematik
+    kennwerte["Federweg ein / aus"] = (
+        f"{km.ein_nutz:.1f} / {km.aus_nutz:.1f} mm (Dämpfer erlaubt {km.ein:.0f} / {km.aus:.0f} mm)"
+    )
+    kennwerte["Dämpferübersetzung"] = f"{km.uebersetzung:.2f} (Dämpferweg je mm Radweg)"
+    sturz_mitte = next((w for z, w in L.sturz_optionen if abs(z - L.z_sturz) < 1e-6), None)
+    if sturz_mitte is not None:
+        kennwerte["Sturzänderung"] = f"{sturz_mitte:+.1f}° bei {L.sturz_referenz:.0f} mm Einfedern"
+    namen = ["unten", "Mitte", "oben"] if len(L.sturz_optionen) == 3 else [f"{i + 1}" for i in range(len(L.sturz_optionen))]
+    kennwerte["Sturzstange an der Dämpferbrücke"] = " · ".join(
+        f"{n} {w:+.1f}°" for n, (_, w) in zip(namen, L.sturz_optionen) if w is not None
+    )
+    kennwerte["Sturz einstellen"] = f"1 mm längere Sturzstange ≈ {abs(km.sturz_je_mm_stange):.1f}° weniger negativer Sturz"
+    kennwerte["Bump-Steer"] = f"max. {km.bump_steer_max:.2f}° Vorspuränderung im Federweg"
     if a.vorn_angetrieben:
         kennwerte["Riemen vorn"] = _riemen_text(L, L.z_riemen_v)
         hinweise.append(f"Vorderer Riemen läuft mit {L.riemen_v_schraeg:.1f}° Schräglauf zur Mittelwelle")
-    hinweise.append("Federwege, Sturzkurve und Bump-Steer sind noch nicht berechnet – vor dem Druck prüfen")
+    hinweise.append("Kinematik ist starr gerechnet (ohne Spiel und Nachgiebigkeit) – Sturz und Vorspur nach dem Aufbau einstellen")
     if profil.status != "kalibriert":
         hinweise.append(f"Druckprofil '{profil.id}' ist noch nicht kalibriert – Passungen sind Startwerte")
 

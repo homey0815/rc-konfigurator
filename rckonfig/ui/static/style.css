@@ -162,3 +162,4 @@ td input[type=checkbox] { accent-color: var(--akzent); }
 .lenkwerte > div { background: #faf8f5; border: 1px solid var(--linie); border-radius: 6px; padding: 6px 9px; }
 .lenkwerte small { display: block; color: var(--muted); font-size: 11.5px; }
 .lenkwerte b { font-weight: 600; font-size: 13px; }
+.diagramm { width: 100%; max-width: 640px; height: auto; border: 1px solid var(--linie); border-radius: 6px; margin-bottom: 14px; background: #fff; }

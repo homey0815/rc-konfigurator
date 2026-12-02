@@ -13,6 +13,7 @@ import math
 from dataclasses import dataclass, field
 
 from .konfig import Aufgeloest, KonfigFehler
+from .kinematik import Ecke, analysiere, bump_steer_max, nutzbereich, sturz_bei, winkel_fuer
 from .lenkung import auslegen, geometrie_fuer_ackermann
 
 
@@ -247,24 +248,13 @@ def berechne_layout(a: Aufgeloest) -> Layout:
     L.plx1 = L.x_v + v.ueberhang_vorn
 
     # Lenkung: Lenkführung mit Schieber hinter dem vorderen Bulkhead, gleiche Teile hinten
-    # (dort fixiert, die Spurstangen stellen die Vorspur ein)
+    # (dort fixiert, die Spurstangen stellen die Vorspur ein). Hier nur die Lage in X;
+    # Querlage der Spurstangenpunkte und Höhe folgen am Ende (Riemen, Bump-Steer).
     lo = a.konfig.lenkung
     L.lf_xh = 4.5 * s  # halbe Tiefe der Lenkführung
     L.lk_x = L.x_v - L.Db / 2 - 1.5 * s - L.lf_xh
-    L.y_B = L.y_i + 2 * s
-    L.lenk_geo, L.lenk = geometrie_fuer_ackermann(
-        x_k=L.x_v, y_k=L.y_o, x_s=L.lk_x, y_s=L.y_B, radstand=L.radstand,
-        soll_prozent=lo.ackermann, einschlag=lo.einschlag,
-    )
-    L.hinweise += L.lenk.hinweise
-    L.lenkhebel = (L.x_v + L.lenk_geo.arm[0], L.y_o + L.lenk_geo.arm[1])
-    if L.lenk_geo.spurstange < 6 * s:
-        f.append("Spurstangen wären zu kurz – breitere Spur oder schmaleres Differential wählen")
-    L.u_max = L.lenk.weg + 1 * s
     L.schieber_t = 4 * s  # Querschnitt Schieber (X und Z)
     L.lf_wand = 2.5 * s
-    L.lf_hb = L.y_B - L.u_max - 3 * s  # halbe Breite des Führungskörpers
-    L.y_sl = -(L.y_B + 5 * s)  # Kugelkopf für die Servostange
 
     # Servo: liegend, längs, auf der rechten Seite (−y), hinter der Lenkführung
     sv = t["servo"]
@@ -276,17 +266,6 @@ def berechne_layout(a: Aufgeloest) -> Layout:
     L.sv_xc = L.lk_x - L.lf_xh - 1.5 * s - L.post_xh - sv.laschen_lochabstand / 2
     L.sv_abtrieb = (L.sv_xc + sv.laenge / 2 - sv.abtrieb_versatz, (L.sv_y0 + L.sv_y1) / 2,
                     L.sv_z0 + sv.hoehe + 3 * s)
-    servo_rad = math.radians(lo.servo_weg)
-    L.servohebel = max(6 * s, L.lenk.weg / math.sin(servo_rad))
-    platz = L.lk_x - L.schieber_t / 2 - L.sv_abtrieb[0] - 3 * s  # Servostange mindestens 3s lang
-    if L.servohebel > platz:
-        noetig = L.servohebel
-        L.servohebel = max(platz, 4 * s)
-        L.lenk = auslegen(L.lenk_geo, lo.einschlag, max_weg=L.servohebel * math.sin(servo_rad))
-        L.hinweise.append(
-            f"Servohebel bräuchte {noetig:.1f} mm, Platz ist für {L.servohebel:.1f} mm: Einschlag auf "
-            f"{L.lenk.innen:.0f}° begrenzt – größeren Servoweg einstellen, falls das Servo mehr kann"
-        )
 
     # Akku: rechts, vor dem Servo begrenzt, hinten von der Hinterachse
     ak = t["akku"]
@@ -331,18 +310,177 @@ def berechne_layout(a: Aufgeloest) -> Layout:
     # Differential ragt über die Bulkhead-Wangen hinaus: Lenkführung darüber hinweg
     if L.lk_x + L.lf_xh > L.x_v - L.r_c - 0.5 * s:
         L.z_s = max(L.z_s, L.z_a + L.r_c + 1.5 * s + L.lf_wand + 0.3 + L.schieber_t / 2)
-    L.lf_bein_x1 = min(L.lk_x, L.x_v - L.r_c - 0.5 * s)  # Beine enden vor dem Diff
-    L.lf_bein_x0 = L.lk_x - L.lf_xh - 2 * s  # Beine stehen etwas zur Mitte hin über
-    if L.lf_bein_x1 - L.lf_bein_x0 < 3 * s:
-        f.append("Lenkung: zwischen Servo und Differential ist zu wenig Platz für die Lenkführung")
-    L.lf_bein0 = L.lf_hb - 5 * s  # Innenkante der Füße der Lenkführung
-    if L.lf_bein0 < y_riemen_max + 1.5 * s or L.lf_bein0 < 2 * s:
-        f.append(
-            "Lenkung: neben dem Riemen ist kein Platz für die Füße der Lenkführung – "
-            "breitere Spur oder weniger Lenkeinschlag wählen"
-        )
     L.z_lenk_oben = L.z_s + L.schieber_t / 2  # Oberkante Schieber = Oberkante Lenkhebel
+    L.z_kugel = L.z_lenk_oben + 3 * s  # Kugelmitte der Spurstangen
 
     if f:
         raise KonfigFehler(f)
+
+    _sturz_auslegen(L)
+    _lenkung_auslegen(L, f)
+    if f:
+        raise KonfigFehler(f)
+    _kinematik(L)
     return L
+
+
+def _ecke(L: Layout, y_b: float | None = None, z_sturz: float | None = None) -> Ecke:
+    """Gelenkpunkte vorn links für die Kinematik."""
+    s = L.s
+    d = L.daempfer
+    turm_x = L.x_v + L.Db / 2 + L.turm_t + 2 * s
+    hx, hy = getattr(L, "lenkhebel", (L.lk_x, L.y_o - 5 * s))
+    return Ecke(
+        lenker_innen=(L.x_v, L.y_i, L.z_l),
+        lenker_aussen=(L.x_v, L.y_o, L.z_l),
+        sturz_oben_ks=(L.x_v, L.y_o, L.z_top_k + 3 * s),
+        sturz_oben_turm=(turm_x, L.Wb / 2 + 3 * s, z_sturz if z_sturz is not None else L.z_sturz),
+        radmitte=(L.x_v, L.spur / 2, L.z_a),
+        lenkhebel=(hx, hy, getattr(L, "z_hebel_kugel", L.z_kugel)),
+        spurstange_innen=(L.lk_x, y_b if y_b is not None else getattr(L, "y_B", L.y_i + 2 * s), L.z_kugel),
+        daempfer_unten=(L.x_v + L.x_s_off, L.y_s, L.z_ls),
+        daempfer_oben=(L.x_v + L.x_s_off, L.y_s, L.z_sh),
+        daempfer_min=d.laenge - d.hub,
+        daempfer_max=d.laenge,
+        bodenfreiheit=L.z0,
+    )
+
+
+def _sturz_auslegen(L: Layout) -> None:
+    """Drei Löcher für die Sturzstange in der Dämpferbrücke; das mittlere trifft die gewünschte
+    Sturzänderung beim Einfedern, die anderen liegen je 3s darüber und darunter."""
+    s = L.s
+    ziel = L.a.konfig.fahrwerk.sturz_aenderung
+    L.sturz_referenz = 5 * s  # Einfederweg, auf den sich die Sturzänderung bezieht
+    z_ks = L.z_top_k + 3 * s
+    z_min = L.z_l + L.r_t + 2 * s + 6 * s
+    z_max = L.z_turm_top - 6 * s
+    e = _ecke(L, z_sturz=z_ks)
+    turm = e.sturz_oben_turm
+
+    def wert(z):
+        return sturz_bei(e, (turm[0], turm[1], z), L.sturz_referenz)
+
+    lo, hi = z_min, z_max
+    w_lo, w_hi = wert(lo), wert(hi)
+    if w_lo is None or w_hi is None:
+        z = z_ks
+    else:
+        # tiefer liegender Anlenkpunkt -> negativere Sturzänderung
+        z = None
+        if (w_lo - ziel) * (w_hi - ziel) > 0:
+            z = lo if abs(w_lo - ziel) < abs(w_hi - ziel) else hi
+            L.hinweise.append(
+                f"Sturzänderung {ziel:+.1f}° ist mit der Dämpferbrücke nicht genau erreichbar – nächster Wert gewählt"
+            )
+        else:
+            for _ in range(40):
+                m = (lo + hi) / 2
+                wm = wert(m)
+                if wm is None:
+                    break
+                if (w_lo - ziel) * (wm - ziel) <= 0:
+                    hi, w_hi = m, wm
+                else:
+                    lo, w_lo = m, wm
+            z = (lo + hi) / 2
+    L.z_sturz = z
+    L.sturz_loecher = [zz for zz in (z - 3 * s, z, z + 3 * s) if z_min - 3 * s <= zz <= z_max + 3 * s]
+    L.sturz_optionen = []
+    for zz in L.sturz_loecher:
+        w = sturz_bei(e, (turm[0], turm[1], zz), L.sturz_referenz)
+        L.sturz_optionen.append((zz, w))
+
+
+def _lenkung_auslegen(L: Layout, f: list[str]) -> None:
+    """Spurstangen-Innenpunkt (Querlage y_B) und Höhe des Kugelkopfs am Lenkhebel so wählen,
+    dass sich die Vorspur beim Federn kaum ändert (Bump-Steer). Ackermann wird über den
+    Lenkhebelwinkel gehalten. Beides hängt voneinander ab, deshalb ein paar Durchläufe."""
+    s = L.s
+    lo = L.a.konfig.lenkung
+    L.z_hebel_kugel = L.z_kugel
+    y_b = L.y_i + 2 * s
+    h = 0.0
+    hoehe_min, hoehe_max = L.z_top_k + 3 * s - L.z_kugel, 12 * s  # Hebel nicht unter den Achsschenkel
+
+    def ackermann_fuer(y):
+        L.lenk_geo, L.lenk = geometrie_fuer_ackermann(
+            x_k=L.x_v, y_k=L.y_o, x_s=L.lk_x, y_s=y, radstand=L.radstand,
+            soll_prozent=lo.ackermann, einschlag=lo.einschlag,
+        )
+        L.lenkhebel = (L.x_v + L.lenk_geo.arm[0], L.y_o + L.lenk_geo.arm[1])
+
+    ackermann_fuer(y_b)
+    e0 = _ecke(L, y_b=y_b)
+    ein_n, aus_n = nutzbereich(e0)
+    thetas = winkel_fuer(e0, ein_n, aus_n, 11)
+
+    guide_oben = L.z_s + L.schieber_t / 2 + 0.3 + L.lf_wand
+
+    def zulaessig(y, hh):
+        breite = y + L.lenk.weg + 1 * s + 5.5 * s  # halbe Breite der Lenkführung
+        if breite > L.Wp / 2 - 0.5 * s:
+            return False
+        if L.z_kugel + hh - 7 * s >= guide_oben + 0.5:
+            return True  # Lenkhebel läuft über die Lenkführung hinweg
+        w = math.radians(lo.einschlag + 3)
+        ax, ay = L.lenk_geo.arm
+        y_ende = L.y_o + ax * math.sin(w) + ay * math.cos(w)
+        return y_ende - 3 * s >= breite + 1 * s
+
+    def bewertung(y, hh):
+        if not zulaessig(y, hh):
+            return float("inf")
+        L.z_hebel_kugel = L.z_kugel + hh
+        try:
+            return bump_steer_max(_ecke(L, y_b=y), thetas)
+        except Exception:
+            return float("inf")
+
+    for _ in range(3):
+        y_max = L.lenkhebel[1] - 8 * s
+        for _ in range(2):
+            kandidaten = [7 * s + i * 0.5 * s for i in range(int((y_max - 7 * s) / (0.5 * s)) + 1)]
+            y_b = min(kandidaten, key=lambda y: bewertung(y, h))
+            kandidaten = [hoehe_min + i * 0.5 * s for i in range(int((hoehe_max - hoehe_min) / (0.5 * s)) + 1)]
+            h = min(kandidaten, key=lambda hh: bewertung(y_b, hh))
+        alt = L.lenkhebel
+        ackermann_fuer(y_b)
+        if abs(alt[1] - L.lenkhebel[1]) < 0.1:
+            break
+    L.y_B = y_b
+    L.z_hebel_kugel = L.z_kugel + h
+    L.hinweise += L.lenk.hinweise
+    if L.lenk_geo.spurstange < 6 * s:
+        f.append("Spurstangen wären zu kurz – breitere Spur oder schmaleres Differential wählen")
+
+    # Servohebel
+    servo_rad = math.radians(lo.servo_weg)
+    L.servohebel = max(6 * s, L.lenk.weg / math.sin(servo_rad))
+    platz = L.lk_x - L.schieber_t / 2 - L.sv_abtrieb[0] - 3 * s  # Servostange mindestens 3s lang
+    if L.servohebel > platz:
+        noetig = L.servohebel
+        L.servohebel = max(platz, 4 * s)
+        L.lenk = auslegen(L.lenk_geo, lo.einschlag, max_weg=L.servohebel * math.sin(servo_rad))
+        L.hinweise.append(
+            f"Servohebel bräuchte {noetig:.1f} mm, Platz ist für {L.servohebel:.1f} mm: Einschlag auf "
+            f"{L.lenk.innen:.0f}° begrenzt – größeren Servoweg einstellen, falls das Servo mehr kann"
+        )
+
+    # Lenkführung: Körper über die ganze Schieberbreite, Kugelköpfe durch Langlöcher oben,
+    # Beine außen an den Enden (dort stören weder Riemen noch Differential)
+    L.u_max = L.lenk.weg + 1 * s
+    # Servostange sitzt mit auf dem rechten Spurstangen-Kugelkopf (zwei Pfannen übereinander)
+    L.y_sl = -L.y_B
+    L.lf_hb = L.y_B + L.u_max + 2.5 * s + 3 * s  # halbe Breite des Führungskörpers
+    L.lf_bein0 = L.lf_hb - 5 * s
+    if L.lf_hb > L.Wp / 2 - 0.5 * s:
+        f.append("Lenkung: die Lenkführung wäre breiter als die Chassisplatte – breitere Platte wählen")
+    # Platz neben den Querlenkerlaschen und dem Servo prüfen
+    if L.lf_bein0 < L.y_i + L.r_t + 2 * s and L.lk_x + L.lf_xh > L.x_v - L.Db / 2 - 0.5:
+        f.append("Lenkung: die Füße der Lenkführung stoßen an die Querlenkerlaschen")
+
+
+def _kinematik(L: Layout) -> None:
+    L.kinematik = analysiere(_ecke(L))
+    L.hinweise += L.kinematik.hinweise

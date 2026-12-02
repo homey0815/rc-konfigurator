@@ -46,6 +46,13 @@ class LenkungsOptionen(BaseModel):
     servo_weg: float = Field(35.0, ge=15, le=60, description="° Servoausschlag je Seite")
 
 
+class FahrwerkOptionen(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    sturz_aenderung: float = Field(
+        -1.0, ge=-4, le=1, description="° Sturzänderung bei 5 mm Einfedern (1:10, skaliert), negativ = Rad oben nach innen"
+    )
+
+
 class FahrzeugKonfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -61,6 +68,7 @@ class FahrzeugKonfig(BaseModel):
     felge: FelgenOptionen = Field(default_factory=FelgenOptionen)
     reifen: ReifenOptionen = Field(default_factory=ReifenOptionen)
     lenkung: LenkungsOptionen = Field(default_factory=LenkungsOptionen)
+    fahrwerk: FahrwerkOptionen = Field(default_factory=FahrwerkOptionen)
 
 
 def benoetigte_rollen(antrieb: str, bezug: dict[str, str]) -> list[str]:

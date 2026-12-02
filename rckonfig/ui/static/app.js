@@ -14,6 +14,7 @@ const STANDARD = () => ({
   felge: { einpresstiefe: 3.0, design: { typ: "speichen", anzahl: 5, breite: 5.0, breite_aussen: 7.0 } },
   reifen: { aussendurchmesser: null, profil: "rillen", rillen: 3 },
   lenkung: { einschlag: 30, ackermann: 100, servo_weg: 35 },
+  fahrwerk: { sturz_aenderung: -1.0 },
 });
 
 const z = {
@@ -247,11 +248,17 @@ function zeichneLenkung() {
     zahlFeld("Servoweg", l.servo_weg, "35", (x) => (l.servo_weg = x ?? 35), "° je Seite", "1"),
     h("p", { class: "hilfe" },
       "Ackermann 100 %: das kurveninnere Rad lenkt so viel stärker ein, dass beide Räder um denselben Punkt rollen. ",
-      "Weniger Ackermann lenkt gieriger ein, Drifter fahren oft deutlich darunter."));
+      "Weniger Ackermann lenkt gieriger ein, Drifter fahren oft deutlich darunter."),
+    h("div", { class: "zwischentitel" }, "Fahrwerk"),
+    zahlFeld("Sturzänderung", z.konfig.fahrwerk.sturz_aenderung, "-1", (x) => (z.konfig.fahrwerk.sturz_aenderung = x ?? -1), "° beim Einfedern", "0.1"),
+    h("p", { class: "hilfe" },
+      "Negativ = das Rad stellt sich beim Einfedern oben nach innen – mehr Grip in der Kurve. ",
+      "Das Programm legt danach das mittlere Loch der Sturzstange fest und dimensioniert die Spurstangen so, dass sich die Vorspur beim Federn kaum ändert."));
   const k = z.ergebnis?.ok ? z.ergebnis.kennwerte : null;
   if (k) {
     s.append(h("div", { class: "lenkwerte" },
-      ["Lenkeinschlag innen / außen", "Ackermann (bei 20°)", "Wendekreis (Durchmesser)", "Servohebel"].map((name) =>
+      ["Lenkeinschlag innen / außen", "Ackermann (bei 20°)", "Wendekreis (Durchmesser)", "Servohebel",
+        "Sturzänderung", "Bump-Steer", "Federweg ein / aus", "Dämpferübersetzung"].map((name) =>
         k[name] ? h("div", {}, h("small", {}, name), h("b", {}, k[name])) : null)));
   }
 }
@@ -419,7 +426,40 @@ function zeichnePruefung(r) {
 function zeichneKennwerte(r) {
   const el = leeren($("r-kennwerte"));
   if (!r?.ok) return;
+  if (r.kinematik?.length) {
+    const flaeche = h("canvas", { width: 640, height: 220, class: "diagramm" });
+    el.append(h("div", { class: "zwischentitel" }, "Sturz und Vorspur über den Federweg (vorn links, hinten gleich)"), flaeche);
+    diagramm(flaeche, r.kinematik);
+  }
   el.append(h("div", { class: "kennwerte" }, Object.entries(r.kennwerte).map(([k, v]) => h("div", { class: "kennwert" }, h("small", {}, k), h("b", {}, v)))));
+}
+
+function diagramm(canvas, daten) {
+  const c = canvas.getContext("2d");
+  const B = canvas.width, H = canvas.height, rand = { l: 48, r: 16, o: 14, u: 30 };
+  const xs = daten.map((d) => d[0]);
+  const ys = daten.flatMap((d) => [d[1], d[2]]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const ymax = Math.max(1, ...ys.map(Math.abs)) * 1.15;
+  const px = (x) => rand.l + ((x - x0) / (x1 - x0 || 1)) * (B - rand.l - rand.r);
+  const py = (y) => rand.o + ((ymax - y) / (2 * ymax)) * (H - rand.o - rand.u);
+  c.clearRect(0, 0, B, H);
+  c.font = "11px system-ui"; c.fillStyle = "#6a6f76"; c.strokeStyle = "#e3dfd8";
+  for (const y of [-ymax, -ymax / 2, 0, ymax / 2, ymax]) {
+    c.beginPath(); c.moveTo(rand.l, py(y)); c.lineTo(B - rand.r, py(y)); c.stroke();
+    c.fillText(`${y.toFixed(1)}°`, 6, py(y) + 4);
+  }
+  c.fillText(`${x0.toFixed(1)} mm`, px(x0), H - 10);
+  c.fillText(`+${x1.toFixed(1)} mm`, px(x1) - 46, H - 10);
+  c.fillText("← ausfedern     einfedern →", px(0) - 70, H - 10);
+  const linie = (i, farbe) => {
+    c.strokeStyle = farbe; c.lineWidth = 2; c.beginPath();
+    daten.forEach((d, k) => (k ? c.lineTo(px(d[0]), py(d[i])) : c.moveTo(px(d[0]), py(d[i]))));
+    c.stroke();
+  };
+  linie(1, "#c45f1a"); linie(2, "#2e86c1");
+  c.fillStyle = "#c45f1a"; c.fillText("Sturz", B - 110, 24);
+  c.fillStyle = "#2e86c1"; c.fillText("Vorspur", B - 60, 24);
 }
 
 // ------------------------------------------------------------------ 3D-Ansicht

@@ -33,34 +33,35 @@ def _drehe(v, w):
     return (v[0] * c - v[1] * s, v[0] * s + v[1] * c)
 
 
+def winkel_loesen(A: float, B: float, c: float) -> float | None:
+    """Kleinste Lösung |w| von A·cos(w) + B·sin(w) = c, None wenn keine existiert."""
+    r = math.hypot(A, B)
+    if r < 1e-12 or abs(c) > r:
+        return None
+    phi = math.atan2(B, A)
+    d = math.acos(max(-1.0, min(1.0, c / r)))
+    kandidaten = []
+    for w in (phi + d, phi - d):
+        w = (w + math.pi) % (2 * math.pi) - math.pi
+        kandidaten.append(w)
+    return min(kandidaten, key=abs)
+
+
 def _winkel_links(g: LenkGeometrie, u: float) -> float | None:
-    """Lenkwinkel des linken Rads (rad) bei Schieberweg u, None wenn nicht erreichbar."""
+    """Lenkwinkel des linken Rads (rad) bei Schieberweg u, None wenn nicht erreichbar.
+
+    |K + R(w)·a − O| = l  ⇔  A·cos w + B·sin w = (|a|² + |d|² − l²) / 2  mit d = O − K.
+    """
     l = g.spurstange
-    ox, oy = g.x_s, g.y_s + u
-
-    def f(w):
-        ax, ay = _drehe(g.arm, w)
-        return math.hypot(g.x_k + ax - ox, g.y_k + ay - oy) - l
-
-    # Nullstelle mit kleinstem |Winkel|: Intervalle abwechselnd rechts und links von 0 prüfen
-    schritt = math.radians(0.25)
-
-    def halbieren(a, b):
-        fa = f(a)
-        for _ in range(50):
-            m = (a + b) / 2
-            fm = f(m)
-            if fa * fm <= 0:
-                b = m
-            else:
-                a, fa = m, fm
-        return (a + b) / 2
-
-    for k in range(320):  # bis ±80°
-        for a, b in ((k * schritt, (k + 1) * schritt), (-k * schritt, -(k + 1) * schritt)):
-            if f(a) * f(b) <= 0:
-                return halbieren(a, b)
-    return None
+    dx, dy = g.x_s - g.x_k, g.y_s + u - g.y_k
+    ax, ay = g.arm
+    A = ax * dx + ay * dy
+    B = ax * dy - ay * dx
+    c = (ax * ax + ay * ay + dx * dx + dy * dy - l * l) / 2
+    w = winkel_loesen(A, B, c)
+    if w is None or abs(w) > math.radians(80):
+        return None
+    return w
 
 
 def lenkwinkel(g: LenkGeometrie, u: float) -> tuple[float, float] | None:
